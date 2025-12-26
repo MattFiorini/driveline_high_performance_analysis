@@ -1,63 +1,15 @@
 library(ggcorrplot)
 library(tidyverse)
 library(mice)
+
 library(httr)
 library(jsonlite)
-
-# Function to connect gemini AI API
-gemini = function(prompt, 
-                   temperature=0.5,
-                   max_output_tokens=1024,
-                   api_key=Sys.getenv("GEMINI_API_KEY"),
-                   model = "gemini-1.5-flash-latest") {
-  
-  if(nchar(api_key)<1) {
-    api_key <- readline("Paste your API key here: ")
-    Sys.setenv(GEMINI_API_KEY = api_key)
-  }
-  
-  model_query = paste0(model, ":generateContent")
-  
-  response = POST(
-    url = paste0("https://generativelanguage.googleapis.com/v1beta/models/", model_query),
-    query = list(key = api_key),
-    content_type_json(),
-    encode = "json",
-    body = list(
-      contents = list(
-        parts = list(
-          list(text = prompt)
-        )),
-      generationConfig = list(
-        temperature = temperature,
-        maxOutputTokens = max_output_tokens
-      )
-    )
-  )
-  
-  if(response$status_code>200) {
-    stop(paste("Error - ", content(response)$error$message))
-  }
-  
-  candidates = content(response)$candidates
-  outputs = unlist(lapply(candidates, function(candidate) candidate$content$parts))
-  
-  return(outputs)
-  
-}
-
-#test run for AI tool
-prompt = "R code to remove duplicates using dplyr."
-cat(gemini(prompt))
-
 
 rawPerformanceData = read.csv("https://raw.githubusercontent.com/drivelineresearch/openbiomechanics/main/high_performance/data/hp_obp.csv", header = TRUE, sep = ",")
 
 str(rawPerformanceData)
 
-#splititng up data into 3 df's: 1 for hitter only, 1 for pitcher only and 1 for 2-way players
-
-rawPerformanceData = rawPerformanceData %>% select(-test_date, -pitching_session_date, 
+rawPerformanceData = rawPerformanceData %>% select(-pitching_session_date, 
                                                 -hitting_session_date,-playing_level, 
                                                 -bat_speed_mph_group, -pitch_speed_mph_group)
 
@@ -65,16 +17,18 @@ duplicate_athletes = duplicated(rawPerformanceData$athlete_uid)
 
 sum(duplicate_athletes)
 
-#772 duplicates were identified. Will be isolated and the averages of them will be identified and
+#772 duplicates were identified. Will be isolated and bring in the most recent reading of them will be identified and
 # consolidated together to avoid excess weight being placed on those athletes
 
 all_duplicate_data = rawPerformanceData[rawPerformanceData$athlete_uid %in% rawPerformanceData$athlete_uid[duplicated(rawPerformanceData$athlete_uid)], ]
 
 all_duplicate_data = all_duplicate_data %>%
   group_by(athlete_uid) %>%
-  summarize(across(everything(), ~ mean(.x, na.rm = TRUE)))
+  slice_max(order_by = test_date, n = 1, with_ties = FALSE) %>%
+  ungroup()
 
-# 448 ID's consolidated to their means, will re-add them back to the raw performance data, then
+
+# 448 ID's grouped by their most recent test date, will re-add them back to the raw performance data, then
 # split by position groups
 
 duplicated_ids = rawPerformanceData$athlete_uid[duplicated(rawPerformanceData$athlete_uid)]
@@ -146,7 +100,8 @@ cleanPerformanceData %>% filter(!is.na(peak_takeoff_force_.n._mean_pp)) %>%
 # the values known vs unknown, the decision will be made to remove the variables from the data set.
 # The remaining missing values will be filled using mice
 
-cleanPerformanceData = cleanPerformanceData %>% select(-peak_takeoff_force_.n._mean_pp, 
+cleanPerformanceData = cleanPerformanceData %>% select(-test_date,
+                                                       -peak_takeoff_force_.n._mean_pp, 
                                                        -peak_eccentric_force_.n._mean_pp,
                                                        -peak_takeoff_force_asymmetry_.._l.r._mean_pp,
                                                        -peak_eccentric_force_asymmetry_.._l.r._mean_pp)
@@ -178,19 +133,7 @@ names(cleanPerformanceData)
 
 sapply(cleanPerformanceData, function(x) sum(is.na(x)))
 
-#adding column into the data set to identify if player is a PO, Hitter or 2-way
-cleanPerformanceData = cleanPerformanceData %>%
-  mutate(
-    Classifier = case_when(
-      is.na(pitch_speed_mph) & !is.na(bat_speed_mph) ~ "Hitter",
-      !is.na(pitch_speed_mph) & is.na(bat_speed_mph) ~ "Pitcher",
-      !is.na(pitch_speed_mph) & !is.na(bat_speed_mph) ~ "Two Way",
-      TRUE ~ "Unknown" # Optional, handles cases where both are NA
-    )
-  )
-cleanPerformanceData$Classifier = as.factor(cleanPerformanceData$Classifier)
-
-cleanPerformanceData = cleanPerformanceData[,c(1:38,40:44,39)]
+cleanPerformanceData = cleanPerformanceData[,c(1:38,40:43,39)]
 
 names(cleanPerformanceData)
 
@@ -365,14 +308,20 @@ hitting_data %>%
   group_by(cluster) %>%
   summarise(mean_swing_speed = mean(y))
 # Seeing larger difference between cluster 4 and 5, will better understand the difference between
-# each of the metrics in the cluster
+# each of the metrics in the cluster. Will need to adjust to examine 2 and 3, given that 4 has only 1 value
 
-t.test(y ~ cluster, data = hitting_data, subset = cluster %in% c(4, 5))
+hitting_data %>%
+  group_by(cluster) %>%
+  summarise(
+    count = n(),
+    non_na_count = sum(!is.na(y))
+  )
+#Will need to adjust to examine 2 and 3, given that 4 has only 1 value
 
-# t-test identifies a difference statistical difference between both clusters
+t.test(y ~ cluster, data = hitting_data, subset = cluster %in% c(2, 3))
 
-# are seeing some noticable differences between the cluster across the board, however the large
-# difference may be more observable based on lower velocity athletes being included in the data set
+# t-test identifies that there is not a statistical difference between the clusters. This is
+# based primarily on the size differences between both data sets
 
 # will filter to only have the upper 30% of velocity, and re-engage in clustering
 
@@ -404,7 +353,7 @@ points(x=velo_df$cluster, y=velo_df$hit, col="red", pch=19)
 
 #hitting with have 2 clusters, while throwing will have 4 clusters, given the elbow starting to break
 # at approximately those points
-
+set.seed(4567)
 kmeans_pitch_4 = kmeans(x=upper_pitching_data[,2:ncol(upper_pitching_data)], centers=4, nstart=25, iter.max=100)
 kmeans_hit_2 = kmeans(x=upper_hitting_data[,2:ncol(upper_hitting_data)], centers=2, nstart=25, iter.max=100)
 
@@ -421,12 +370,7 @@ upper_pitching_data %>%
             max_pitch = max(y),
             no_of_pitchers = n())
 
-# 2 and 3 cluster have the largest difference, but still fairly small. Will test using t-test to
-# identify the difference
-
-t.test(y ~ cluster, data = upper_pitching_data, subset = cluster %in% c(1, 3))
-
-#given p-value of 0.3644, we cannot reject the null. We will strictly observe the full data set
+# All 4 of these clusters are incredibly consistent and doesn't lead to any major differences in the distrubtion of the data itself
 
 upper_hitting_data %>%
   group_by(cluster) %>%
@@ -436,13 +380,12 @@ upper_hitting_data %>%
             min_swing = min(y),
             max_swing = max(y),
             no_of_hitters = n())
-
+set.seed(1110)
 t.test(y ~ cluster, data = upper_hitting_data, subset = cluster %in% c(1, 2))
 
 # the t-test for the upper hitting data confirms that there is not a distinguishable difference
 # between and a failure to reject the null. This confirms the consensus that cluster observations
 # can only be made
-
 
 # To still understand how the relationships change, we'll observe the correlations and see the difference between upper 30% and lower 70% of data
 
@@ -493,7 +436,7 @@ hit_var_change = diff_df[order(-diff_df$Hit_Diff), ][1:10, 1]
 for (var in pitch_var_change) {
   plot <- ggplot(pitching_data, aes_string(x = var, y = "y")) +
     geom_point(alpha = 0.6, color = "blue") +  # Scatterplot
-    geom_smooth(method = "lm", color = "red", se = FALSE) +  # Correlation line
+    geom_smooth(method = "loess", span = 0.5, color = "red") +  # Correlation line
     labs(title = paste("Scatterplot of", var, "vs y"),
          x = var, 
          y = "y") +
@@ -506,7 +449,7 @@ for (var in pitch_var_change) {
 for (var in hit_var_change) {
   plot <- ggplot(hitting_data, aes_string(x = var, y = "y")) +
     geom_point(alpha = 0.6, color = "blue") +  # Scatterplot
-    geom_smooth(method = "lm", color = "red", se = FALSE) +  # Correlation line
+    geom_smooth(method = "loess", span = 0.5, color = "red") +  # Correlation line
     labs(title = paste("Scatterplot of", var, "vs y"),
          x = var, 
          y = "y") +
@@ -515,9 +458,42 @@ for (var in hit_var_change) {
   print(plot)
   # Pause to allow viewing each plot before moving to the next
   readline(prompt = "Press [Enter] to see the next histogram...")
-}       
-# large differences between upper and lower, shows the influence of outliers on the data.       
-       
+}
+# large differences between upper and lower, shows the influence of outliers on the data.
+# will define exactly at what point do we see the most significant drop in correlation, making it less
+# linear to define
+
+library(zoo)
+
+# Define rolling window size
+window_size = 30 
+
+# Select all predictor variables (excluding `y`)
+predictors <- setdiff(names(pitching_data), "y")
+
+rolling_corrs <- pitching_data %>%
+  arrange(y) %>%  # Ensure sorting
+  mutate(across(all_of(pitch_var_change),
+                ~ ?rollapplyr(., width = window_size, FUN = function(x) cor(x, pitching_data$y, use = "complete.obs"))))
+                           #  fill = NA)) 
+               # .names = "rolling_cor_{.col}"))
+
+breakpoints <- rolling_corrs %>%
+  select(starts_with("rolling_cor_")) %>%
+  mutate(velocity = pitching_data$y) %>%
+  pivot_longer(cols = -y, names_to = "variable", values_to = "correlation") %>%
+  filter(correlation < 0.2) %>%
+  group_by(variable) %>%
+  slice(1) %>%
+  ungroup()
+
+print(breakpoints)
+
+
+# View rolling correlation results
+head(rolling_corrs)
+
+
 rm(upper_hitting_data, upper_pitching_data, kmeans_pitch_4, kmeans_hit_2, velo_df, kmeans_hit, kmeans_pitch)
 #removing to clear room
 
@@ -548,6 +524,10 @@ ggplot(as.data.frame(percent_difference_2_5), aes(x = reorder(variable, value), 
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
+#largest differences observed are in variables: best_active_stiffness, p2_concentric_impulse_asymmetry
+# cmj_stiffness_asymmetry and #p1_concentric_impulse_asymmetry. Overall there is a larger difference
+# observed with the throwing data than with the hitting data
+
 #hitting data
 summary_stats_hit = hitting_data %>% 
   filter(cluster %in% c("4", "5")) %>%
@@ -576,20 +556,16 @@ ggplot(as.data.frame(percent_difference_4_5), aes(x = reorder(variable, value), 
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
 
 
-# as a final means of validating our hypothesis that the separation of elite rotational athletes
-# is the separation of body weight, relative strength, and potential asymetrical imbalances being present,
-# and the ability to limit contact time during explosive movements, we'll compare athletes with velocity
-# between 85-89 mph, and athletes velocity greater than 90 mph
+# top variables for difference between the clusters for hitters are p2_concntric_impulse_asymmetry
+# best_active_stiffness, eccentric_braking_rfd, eccentric_deceleration_impulse.asymmetry,
+# eccentric_peak_force
 
+
+#reconfirming the observations in hitting with segmenting based on higher velocities (85 mph and greater),
+# with segmentation being between 85-90 and 90+ to observe if the same top 5 variables are present
 pitch_85_to_90 = pitching_data %>% filter(y >= 85 & y < 90)
 pitch_90_plus = pitching_data %>% filter(y >= 90)
 combined_data = bind_rows(pitch_85_to_90, pitch_90_plus)
-
-# separation by velocity does confirm that higher velocity is associated with individuals who have
-# smaller contact time,greater amount of asymetry, produce greater power. Body weight did increase
-# for elite throwers (90+) by a mean of 15 pounds, which is influenced by larger outliers, as the median
-# reduced to 10 pounds of difference. 
-# relative strength numbers were similar, with the 85-90 group exhibiting greater relative strength.
 
 combined_data = combined_data %>% mutate(speed_label = ifelse(y > 90, "fast", "slow"))
 
@@ -623,7 +599,6 @@ ggplot(as.data.frame(percent_difference), aes(x = reorder(variable, value), y = 
   ) +
   theme_minimal() +
   theme(axis.text.x = element_text(angle = 45, hjust = 1))
-
 
 common_throwing_variables = inner_join(percent_difference, percent_difference_2_5, by = "variable")
 print(common_throwing_variables)
@@ -678,12 +653,15 @@ print(common_swing_variables)
 # 3 most common being:
 # p2_concentric_impulse_asymmetry_.._l.r._mean_cmj_mean
 # eccentric_deceleration_impulse_.asymmetry._.._l.r._mean_cmj_mean
-# p2_concentric_impulse_asymmetry_.._l.r._mean_sj_mean       
+# p2_concentric_impulse_asymmetry_.._l.r._mean_sj_mean
 
-  
 # Comparing similar variables both present in throwing and pitching differences between fast and slow rotational athletes
 inner_join(common_swing_variables, common_throwing_variables, by = "variable")
-# lone common variable is: p2_concentric_impulse_asymmetry_.._l.r._mean_cmj_mean
+# 4 similar values between both hitting and throwing is the following:
+#1 cmj_stiffness_asymmetry_.._l.r._mean_cmj_mean             
+#2 p1_concentric_impulse_asymmetry_.._l.r._mean_cmj_mean     
+#3 p1_concentric_impulse_asymmetry_.._l.r._mean_sj_mean      
+#4 p2_concentric_impulse_asymmetry_.._l.r._mean_sj_mean
 
 # this highlights the large imbalance that occurs with elite level athletes, and how the asymetrical
 # can become more noticeable with elite rotational athletes. This is undertandable given the volume
@@ -691,7 +669,6 @@ inner_join(common_swing_variables, common_throwing_variables, by = "variable")
 
 # to identify variables that have a linear relationship with velocity and swing speed, we'll re-examine
 # the correlation matrix that was initially computed
-
 pitching_data = pitching_data %>% select(where(is.numeric))
 hitting_data = hitting_data %>% select(where(is.numeric))
 
@@ -705,6 +682,8 @@ sort(pitch_speed_cor, decreasing = TRUE)
 sort(bat_speed_cor, decreasing = TRUE)
 
 # as force production increases (peak power), velocity has a linear relationship. 
+
+# edits made from 12.25.2025 at this point - will continue soon
 
 # final step of piecing together different performance attributes will be to model the data
 # and identify the accuracy of predicting athletes swing and throwing speed based on the variables
@@ -837,13 +816,14 @@ loadingsHit = preProcValuesHit$rotation
 #reduced throwing data
 set.seed(19990)
 trainPitch1 = createDataPartition(y = reduced_pitching_data$y, p = 0.8, list = F)
-trPitch1 = reduced_pitching_data[trainPitch,]
-tePitch1 = reduced_pitching_data[-trainPitch,]
+trPitch1 = reduced_pitching_data[trainPitch1,]
+tePitch1 = reduced_pitching_data[-trainPitch1,]
+
 
 #reduced swing data
 trainHit1 = createDataPartition(y = reduced_hitting_data$y, p = 0.8, list = F)
-trHit1 = reduced_hitting_data[trainHit,]
-teHit1 = reduced_hitting_data[-trainHit,]
+trHit1 = reduced_hitting_data[trainHit1,]
+teHit1 = reduced_hitting_data[-trainHit1,]
 
 ctrl = trainControl(method="cv", number = 10, classProbs = F, 
                     summaryFunction = defaultSummary, allowParallel = T)
@@ -854,32 +834,33 @@ mHit1 = train(y ~ ., data = trHit1, method = "gbm", trControl = ctrl, metric = "
 #mThrow train
 defaultSummary(data=data.frame(obs=trPitch1$y, pred=predict(mPitch1, newdata=trPitch1))
                , model=mPitch1)
-#      RMSE  Rsquared       MAE 
-# 4.3921749 0.8056028 3.2661287
+# RMSE  Rsquared       MAE 
+# 5.1705768 0.7238686 3.7264094 
 #mThrow test
 defaultSummary(data=data.frame(obs=tePitch1$y, pred=predict(mPitch1, newdata=tePitch1))
                , model=mPitch1)
-#      RMSE  Rsquared       MAE 
-# 5.0140508 0.7136857 4.1165287
+# RMSE Rsquared      MAE 
+# 6.099688 0.588637 4.416647
 #mHit train
 defaultSummary(data=data.frame(obs=trHit1$y, pred=predict(mHit1, newdata=trHit1))
                , model=mHit1)
-#      RMSE  Rsquared       MAE 
-# 3.5961753 0.7713494 2.6659913 
+# RMSE Rsquared      MAE 
+# 3.609485 0.785106 2.648985
 #mHit test
 defaultSummary(data=data.frame(obs=teHit1$y, pred=predict(mHit1, newdata=teHit1))
                , model=mHit1)
-#      RMSE  Rsquared       MAE 
-# 4.4812789 0.7180411 3.2210533
+# RMSE  Rsquared       MAE 
+# 3.3593344 0.7740118 2.4598489
+
 set.seed(2025)
 trainPitch2 = createDataPartition(y = pitching_data$y, p = 0.8, list = F)
-trPitch2 = pitching_data[trainPitch,]
-tePitch2 = pitching_data[-trainPitch,]
+trPitch2 = pitching_data[trainPitch2,]
+tePitch2 = pitching_data[-trainPitch2,]
 
 #swing data
 trainHit2 = createDataPartition(y = hitting_data$y, p = 0.8, list = F)
-trHit2 = hitting_data[trainHit,]
-teHit2 = hitting_data[-trainHit,]
+trHit2 = hitting_data[trainHit2,]
+teHit2 = hitting_data[-trainHit2,]
 
 mPitch2 = train(y ~ ., data = trPitch2, method = "gbm", trControl = ctrl, metric = "RMSE", verbose = F)
 mHit2 = train(y ~ ., data = trHit2, method = "gbm", trControl = ctrl, metric = "RMSE", verbose = F)
@@ -887,23 +868,191 @@ mHit2 = train(y ~ ., data = trHit2, method = "gbm", trControl = ctrl, metric = "
 #mThrow train
 defaultSummary(data=data.frame(obs=trPitch2$y, pred=predict(mPitch2, newdata=trPitch2))
                , model=mPitch2)
-#      RMSE  Rsquared       MAE 
-# 5.1544506 0.7282005 3.7460377
+# RMSE  Rsquared       MAE 
+# 5.1050271 0.7309676 3.6320999
 #mThrow test
 defaultSummary(data=data.frame(obs=tePitch2$y, pred=predict(mPitch2, newdata=tePitch2))
                , model=mPitch2)
-#      RMSE  Rsquared       MAE 
-# 4.8061714 0.7342857 3.9220766
+# RMSE Rsquared      MAE 
+# 5.2481784 0.7003211 4.4759558 
 #mHit train
 defaultSummary(data=data.frame(obs=trHit2$y, pred=predict(mHit2, newdata=trHit2))
                , model=mHit2)
 #      RMSE  Rsquared       MAE 
-# 3.3386314 0.8019561 2.4970652
+# 3.1907701 0.8302179 2.4122670
 #mHit test
 defaultSummary(data=data.frame(obs=teHit2$y, pred=predict(mHit2, newdata=teHit2))
                , model=mHit2)
 #      RMSE  Rsquared       MAE 
-# 4.3963371 0.7231484 3.0883645
+# 4.0594013 0.7036251 2.8673752
 
 # Appears that applying PCA to and reducing number of variables leads to a more accurate model
-# for pitching and closely comparible for hitting. 
+# for hitting, yet the original data set performed better with the pitching data. 
+
+#will run RFE on original data set to re-identify interpretability and understand how influencial
+# certain features are
+
+summary(mPitch2)
+#Based on looking at the summary of the model, it appears that the top 4 variables that influence
+# the models performance (which is predicting velocity) is peak_power, concentric peak force, and
+# best rsi jump height contact time. 
+
+summary(mHit2)
+# hitting seems to have similar alignment related to the major influencial variables
+
+# will re-run the model only using the reduction of variables manually without PCA for improved model
+# interpretability
+
+#pitching
+reduced_pitching_data = pitching_data %>%
+  select(-contains("bm_.w.kg."))
+
+reduced_pitching_data = reduced_pitching_data %>%
+  mutate(
+    DominantShoulderER = if_else(ShoulderERR > ShoulderERL, ShoulderERR, ShoulderERL),
+    DominantShoulderER_Side = if_else(ShoulderERR > ShoulderERL, "R", "L"),
+    DominantShoulderIR = if_else(DominantShoulderER_Side == "R", ShoulderIRR, ShoulderIRL),
+    AvgTSpineRom = (TSpineRomR + TSpineRomL)/2
+  ) %>%
+  select(-ShoulderERR, -ShoulderERL, -ShoulderIRR, -ShoulderIRL, -DominantShoulderER_Side, 
+         -TSpineRomR, -TSpineRomL)
+
+reduced_hitting_data = hitting_data %>%
+  select(-contains("bm_.w.kg."))
+
+# hitting
+reduced_hitting_data = reduced_hitting_data %>%
+  mutate(
+    DominantShoulderER = if_else(ShoulderERR > ShoulderERL, ShoulderERR, ShoulderERL),
+    DominantShoulderER_Side = if_else(ShoulderERR > ShoulderERL, "R", "L"),
+    DominantShoulderIR = if_else(DominantShoulderER_Side == "R", ShoulderIRR, ShoulderIRL),
+    AvgTSpineRom = (TSpineRomR + TSpineRomL)/2
+  ) %>%
+  select(-ShoulderERR, -ShoulderERL, -ShoulderIRR, -ShoulderIRL, -DominantShoulderER_Side, 
+         -TSpineRomR, -TSpineRomL)
+
+#reduced throwing data
+set.seed(19990)
+trainPitch3 = createDataPartition(y = reduced_pitching_data$y, p = 0.8, list = F)
+trPitch3 = reduced_pitching_data[trainPitch3,]
+tePitch3 = reduced_pitching_data[-trainPitch3,]
+
+
+#reduced swing data
+trainHit3 = createDataPartition(y = reduced_hitting_data$y, p = 0.8, list = F)
+trHit3 = reduced_hitting_data[trainHit3,]
+teHit3 = reduced_hitting_data[-trainHit3,]
+
+ctrl = trainControl(method="cv", number = 10, classProbs = F, 
+                    summaryFunction = defaultSummary, allowParallel = T)
+
+mPitch3 = train(y ~ ., data = trPitch3, method = "gbm", trControl = ctrl, metric = "RMSE", verbose = F)
+mHit3 = train(y ~ ., data = trHit3, method = "gbm", trControl = ctrl, metric = "RMSE", verbose = F)
+
+#mThrow train
+defaultSummary(data=data.frame(obs=trPitch3$y, pred=predict(mPitch3, newdata=trPitch3))
+               , model=mPitch3)
+
+#mThrow test
+defaultSummary(data=data.frame(obs=tePitch3$y, pred=predict(mPitch3, newdata=tePitch3))
+               , model=mPitch3)
+
+#mHit train
+defaultSummary(data=data.frame(obs=trHit3$y, pred=predict(mHit3, newdata=trHit3))
+               , model=mHit3)
+
+#mHit test
+defaultSummary(data=data.frame(obs=teHit3$y, pred=predict(mHit3, newdata=teHit3))
+               , model=mHit3)
+
+#the difference in the pitching data remains difficult to bridge using GBM as the model, yet hitting
+# yields much better model results in terms of accuracy between the train and test sets
+
+summary(mPitch3)
+
+summary(mHit3)
+# peak power appears to be a far greater influence for hitting compared to pitching (26% in throw v 45% in hit)
+# pitching data appears to have larger influence across all variables where as hitting is heavily influenced by
+# the top 10. 
+
+# will retry pitching using different models
+
+
+mPitch4 = train(y ~ ., data = trPitch3, method = "rf", trControl = ctrl, metric = "RMSE", verbose = F)
+
+#mThrow train
+defaultSummary(data=data.frame(obs=trPitch3$y, pred=predict(mPitch4, newdata=trPitch3))
+               , model=mPitch4)
+#      RMSE  Rsquared       MAE 
+# 2.5685565 0.9455719 1.7858010
+#mThrow test
+defaultSummary(data=data.frame(obs=tePitch3$y, pred=predict(mPitch4, newdata=tePitch3))
+               , model=mPitch4)
+#      RMSE  Rsquared       MAE 
+# 5.9746700 0.6015933 4.3315904
+
+#strong performance on the train, but poor on test - will try neural network
+library(nnet)
+preProc = preProcess(reduced_pitching_data[,2:ncol(reduced_pitching_data)], method = c("center", "scale"))
+trPitch4 = predict(preProc, trPitch3)
+tePitch4 = predict(preProc, tePitch3)
+
+nn_model = train(y ~ ., 
+                  data = trPitch4, 
+                  method = "nnet", 
+                  tuneGrid = expand.grid(size = c(1, 3, 5), decay = c(0, 0.1, 0.5)), 
+                  trControl = ctrl, 
+                  linout = TRUE, 
+                  trace = FALSE)
+#mThrow train
+defaultSummary(data=data.frame(obs=trPitch4$y, pred=predict(nn_model, newdata=trPitch4))
+               , model=nn_model)
+#      RMSE  Rsquared       MAE 
+# 4.4261027 0.7958064 3.3405688
+#mThrow test
+defaultSummary(data=data.frame(obs=tePitch4$y, pred=predict(nn_model, newdata=tePitch4))
+               , model=nn_model)
+# RMSE  Rsquared       MAE 
+# 7.2690741 0.4684423 5.3077973
+#continues to underperform on the test set
+summary(nn_model)
+# final test on XGBoost
+library(xgboost)
+
+xgb_grid = expand.grid(nrounds = c(100, 250, 500),  # Number of boosting rounds
+                        max_depth = c(3, 6, 10),    # Tree depth
+                        eta = c(0.01, 0.05, 0.1),  # Learning rate
+                        gamma = 0,                # Regularization parameter
+                        colsample_bytree = 0.7,     # Column sampling
+                        min_child_weight = 0.7,     # Minimum data in a node
+                        subsample = 1)
+mPitch5 = train(y ~ ., 
+                   data = trPitch3, 
+                   method = "xgbTree", 
+                   tuneGrid = xgb_grid,
+                 TrControl = ctrl)
+
+defaultSummary(data=data.frame(obs=trPitch3$y, pred=predict(mPitch5, newdata=trPitch3))
+               , model=mPitch5)
+#      RMSE  Rsquared       MAE 
+# 3.7024095 0.8666396 2.8794739
+#mThrow test
+defaultSummary(data=data.frame(obs=tePitch3$y, pred=predict(mPitch5, newdata=tePitch3))
+               , model=mPitch5)
+#      RMSE  Rsquared       MAE 
+# 6.1290138 0.5849913 4.6093746
+
+summary(mPitch5)
+importance_df = varImp(mPitch5)$importance
+importance_df$Feature <- rownames(importance_df)
+
+ggplot(importance_df, aes(x = reorder(Feature, Overall), y = Overall)) +
+  geom_col(fill = "steelblue") +
+  coord_flip() +
+  labs(title = "Feature Importance in XGBoost Model",
+       x = "Feature",
+       y = "Importance Score")
+
+# some other major findings is that lower body performance data seems to be more indicative of 
+# an athletes ability to generate rotational strength, compared to throwing velocity. This is
+# determined based on the lack of accuracy with the throwing data compared to the hitting data
