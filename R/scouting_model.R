@@ -108,7 +108,10 @@ features = raw %>%
     abs_asym_sj_p2_conc     = abs(p2_concentric_impulse_asymmetry_.._l.r._mean_sj)
     # peak_*_pp (plyo push-up) columns dropped: 77% missing
   ) %>%
-  mutate(across(where(is.numeric), ~ ifelse(is.nan(.x), NA, .x)))
+  mutate(across(where(is.numeric), ~ ifelse(is.nan(.x) | is.infinite(.x), NA, .x)),
+         # shoulder ROM > 150 deg is an entry error (one ER reading is 342)
+         across(c(shoulder_er_max, shoulder_ir_max), ~ ifelse(.x > 150, NA, .x)),
+         shoulder_total_arc = ifelse(shoulder_total_arc > 300, NA, shoulder_total_arc))
 
 T0 = c("playing_level", "body_weight_lbs")
 T1 = c(T0, "cmj_jump_height_cm", "sj_jump_height_cm", "est_peak_power_w",

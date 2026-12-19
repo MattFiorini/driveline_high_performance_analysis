@@ -31,6 +31,33 @@ All numbers below are out-of-fold (repeated 5x5 cross-validation, preprocessing 
 
 5. **Shoulder mobility and T-spine add little** once size and power are known (permutation importance < 8/100).
 
+## Mobility and throwing side (`R/mobility_side_check.R`)
+
+**The dataset has no throwing-hand or batting-side column**, so true side normalisation isn't possible. I tried
+inferring it from range of motion and it doesn't work reliably:
+
+- The classic thrower pattern (more ER and less IR on the throwing side) shows up in only 44% of tests with both
+  sides measured, which is no better than a coin flip. ER and IR side-differences are essentially uncorrelated (r = 0.10).
+- The right shoulder has more ER in 59% of tests, but roughly 75-85% of pitchers throw right-handed, so ER side is a weak proxy.
+- Median shoulder ER is about 47°, far below the 100-130° usually seen when throwers are measured supine at 90° abduction,
+  so Driveline likely uses a different protocol. One ER reading of 342° is an entry error and is now excluded.
+- 226 tests have only the right side recorded and 39 only the left (an 85/15 split, close to the RHP share), which hints
+  that some sessions recorded the throwing arm only.
+
+With dominant side inferred as the higher-ER shoulder, adding mobility to level + weight + jump height does not
+improve accuracy (repeated 5-fold CV, athletes with full mobility within 365 days of their speed test):
+
+| Features | Pitch RMSE (n=325) | Bat RMSE (n=463) |
+|---|---|---|
+| Level + weight + jump | 5.02 | 3.93 |
+| + raw left/right mobility | 5.03 | 3.94 |
+| + side-normalised mobility | 5.07 | 3.92 |
+| Level + mobility only (no weight/jump) | 5.72 | 5.09 |
+| Level only | 6.14 | 5.60 |
+
+Mobility on its own does carry signal (it beats level alone), but everything it tells you is already captured by
+size and power. If a coach records throwing hand and batting side, this is worth re-testing with true sides.
+
 ## Issues found in `high_performance_analysis.R`
 
 | # | Issue | Impact | Fix in v2 |
