@@ -283,15 +283,56 @@ and centre-of-mass speed toward the plate (+0.21 each).
 |---|---|
 | Size matters more for hitters than throwers (+0.65 vs. +0.40 SD within level) | Same pattern: body mass correlates 0.45 with bat speed and 0.27 with fastball velocity |
 | Elite throwers produce more force per pound (squat jump, IMTP relative strength) | That force shows up on the mound: lead-leg GRF and braking per body weight, and rear-leg push-off, relate to velocity beyond size |
-| Jump strategy (depth, timing, RFD) doesn't separate elite throwers | Mound RFD, pelvis rotation speed and pelvis-torso timing don't either. What matters is how much force and rotation reach the trunk and arm |
+| Jump strategy (depth, timing, RFD) doesn't separate elite throwers | Mound RFD, pelvis rotation speed and pelvis-torso timing don't either. What matters is how hard the front leg braces and how fast the trunk and arm move |
 | The weight-room screen explains little within college and pro (R² 0.37 / 0.17 for throwers) | Within this mostly-college group, size explains 4% of velocity and movement roughly half. The upside gap is largely movement |
 | Shoulder rotation strength carried some signal | Shoulder IR velocity, layback and the shoulder IR moment all rise with velocity: a stronger shoulder may be what lets an athlete tolerate that load |
 | Hitters: hop RSI and braking separated elite | Hitters: trunk rotation and arm speed separate faster swingers; lower-body measures (pelvis speed, lead knee) are weaker |
 
-**Putting it together:** the weight room measures capacity (size and force per pound) and is the best screen at
-younger ages. The movement data shows what turns capacity into velocity once athletes mature: a firm front leg, fast
-trunk rotation and getting the arm loaded into layback, with that energy delivered to the arm. An athlete with a big
-positive upside gap (strong body, modest velocity) is the one to film first, looking at exactly those checkpoints.
+### Does the front-leg block drive energy up the chain?
+
+A common coaching idea is that a firm front leg works by stopping the lower body so energy flows up into the trunk and
+arm. If so, throwers with a harder block should also rotate the trunk faster and move more energy into the arm, and the
+block's effect on velocity should shrink once those are held equal. Comparing throwers of the same size and height
+(`outputs/biomech_lead_leg_chain_check.csv`):
+
+| Lead-leg peak GRF vs. … (size-controlled) | Correlation | p |
+|---|---|---|
+| Peak torso rotation velocity | 0.15 | 0.13 |
+| Energy transfer trunk to arm | 0.08 | 0.44 |
+| Energy transfer into elbow | 0.18 | 0.07 |
+| Energy transfer pelvis to trunk | −0.02 | 0.86 |
+| Energy transfer across lead hip | 0.11 | 0.30 |
+| Peak layback | 0.07 | 0.49 |
+| Peak shoulder IR velocity | 0.19 | 0.05 |
+| Hip-shoulder separation at foot plant | 0.07 | 0.51 |
+
+| Effect of lead-leg GRF on velocity (SD per SD), controlling … | Estimate |
+|---|---|
+| Size | 0.38 |
+| Size + trunk rotation velocity | 0.33 |
+| Size + trunk-to-arm energy | 0.34 |
+| Size + both | 0.32 |
+
+The block is only weakly related to trunk speed and arm energy, and its effect barely shrinks when they are held equal.
+Energy flow across the lead hip (+0.16) and from the pelvis into the trunk (+0.13) doesn't relate to velocity beyond
+size either (neither significant).
+In this data, **the front-leg block and trunk-to-arm energy act as two separate levers that add together**; one doesn't
+visibly feed the other.
+
+Two caveats. These are peak values per throw, which can miss timing; a time-series energy-flow analysis of the
+full-signal data would test the chain directly. And the force-plate and biomechanics athletes are different people, so
+the link to weight-room force is a matching pattern, not shown within the same athlete.
+
+### Putting it together
+
+**Force production is the common thread.** Elite athletes produce more force per pound in the weight room, and faster
+throwers apply more force per body weight through the lead leg on the mound. The front-leg block and trunk-to-arm energy
+each contribute to velocity in their own right.
+
+The weight room measures capacity (size and force per pound) and is the best screen at younger ages. The movement data
+shows what turns capacity into velocity once athletes mature: a firm front leg, and separately, fast trunk rotation and
+getting the arm loaded into layback, with that energy delivered to the arm. An athlete with a big positive upside gap
+(strong body, modest velocity) is the one to film first, looking at exactly those checkpoints.
 
 ## 8. Using this as a coach
 

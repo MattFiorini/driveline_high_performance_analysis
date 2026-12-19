@@ -27,7 +27,8 @@
 #               analogue of the force-plate "upside gap")
 #   g_elite     elite minus rest (Hedges' g), and g_elite_adj adjusted for size
 #   q values    Benjamini-Hochberg FDR across all mechanics in that sport
-# and compare cross-validated accuracy of size-only vs size + mechanics.
+# and compare cross-validated accuracy of size-only vs size + mechanics, then
+# test whether the lead-leg block works through trunk rotation / arm energy.
 #
 # Run from the repo root:  Rscript R/biomechanics_elite_movement.R
 # Optional: OBP_DIR=/path/to/openbiomechanics to read a local clone.
@@ -209,5 +210,42 @@ gp = ggplot(fig, aes(beta_size, label)) +
         plot.title = element_text(face = "bold", size = 11), plot.title.position = "plot",
         strip.text = element_text(face = "bold", hjust = 0), plot.caption = element_text(colour = "#666666", hjust = 0))
 ggsave("outputs/biomech_mechanics_beyond_size.png", gp, width = 9, height = 8, dpi = 150, bg = "white")
+
+# -----------------------------------------------------------------------------
+# 6. Does the front-leg block work by driving energy up the chain?
+#    If it did, a harder block (lead-leg GRF per body weight) should go with
+#    faster trunk rotation and more energy into the arm, and its effect on
+#    velocity should shrink once those are held equal. All size-controlled.
+# -----------------------------------------------------------------------------
+size_resid = function(v) resid(lm(reformulate(c("mass_kg", "height_m"), v), pitch, na.action = na.exclude))
+chain_vars = c(max_torso_rotational_velo = "Peak torso rotation velocity",
+               thorax_distal_transfer_fp_br = "Energy transfer trunk to arm",
+               elbow_transfer_fp_br = "Energy transfer into elbow",
+               pelvis_lumbar_transfer_fp_br = "Energy transfer pelvis to trunk",
+               lead_hip_transfer_fp_br = "Energy transfer across lead hip",
+               max_shoulder_external_rotation = "Peak layback",
+               max_shoulder_internal_rotational_velo = "Peak shoulder IR velocity",
+               rotation_hip_shoulder_separation_fp = "Hip-shoulder separation at foot plant")
+g_res = size_resid("lead_grf_mag_max")
+chain = bind_rows(lapply(names(chain_vars), function(v) {
+  ct = cor.test(g_res, size_resid(v))
+  data.frame(check = "partial correlation with lead-leg peak GRF (size-controlled)", variable = chain_vars[[v]],
+             estimate = unname(ct$estimate), p_value = ct$p.value)
+}))
+zs = function(v) as.numeric(scale(v))
+dd = data.frame(y = zs(pitch$speed), grf = zs(pitch$lead_grf_mag_max), trunk = zs(pitch$max_torso_rotational_velo),
+                arm = zs(pitch$thorax_distal_transfer_fp_br), mass = pitch$mass_kg, height = pitch$height_m)
+eff = function(f, label) {
+  co = summary(lm(f, dd))$coefficients["grf", ]
+  data.frame(check = "lead-leg GRF effect on velocity (SD per SD)", variable = label,
+             estimate = co[["Estimate"]], p_value = co[["Pr(>|t|)"]])
+}
+chain = bind_rows(chain,
+  eff(y ~ grf + mass + height, "controlling size"),
+  eff(y ~ grf + trunk + mass + height, "controlling size + trunk rotation velocity"),
+  eff(y ~ grf + arm + mass + height, "controlling size + trunk-to-arm energy"),
+  eff(y ~ grf + trunk + arm + mass + height, "controlling size + both"))
+print(chain, digits = 3)
+write.csv(chain, "outputs/biomech_lead_leg_chain_check.csv", row.names = FALSE)
 
 saveRDS(list(pitch = pitch, hit = hit), "outputs/biomech_athlete_tables.rds")
