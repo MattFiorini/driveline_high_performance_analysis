@@ -1,0 +1,7 @@
+"playing_level","n","r2","rmse","outcome"
+"High School",411,0.786784112587654,5.57750230132741,"pitch_speed_mph"
+"College",272,0.370632544639242,4.79508518958916,"pitch_speed_mph"
+"Pro",57,0.168793657938216,5.7076423238137,"pitch_speed_mph"
+"High School",225,0.739865806263652,4.24110526880962,"bat_speed_mph"
+"College",266,0.513287548700329,4.13101804178003,"bat_speed_mph"
+"Pro",65,0.443437592876025,3.37117825786496,"bat_speed_mph"

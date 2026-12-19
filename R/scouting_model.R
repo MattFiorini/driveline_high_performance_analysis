@@ -4,7 +4,7 @@
 # Goal: give a coach with limited resources a defensible way to flag athletes
 # whose physical profile suggests they can become elite throwers / hitters.
 #
-# What changed vs. high_performance_analysis.R (see README for the full review):
+# What changed vs. high_performance_analysis.R (see WRITEUP.md for the full write-up):
 #   * playing_level is KEPT. It is the biggest confounder (HS avg 71 mph vs
 #     College/Pro 83 mph) and the comparison a coach actually needs is
 #     "elite for his level".
@@ -336,5 +336,51 @@ p = scouts$pitch$reference %>%
        colour = NULL, title = "Points below the line: body ahead of the arm (upside)") +
   theme_minimal(base_size = 11)
 ggsave("outputs/pitch_expected_vs_actual.png", p, width = 7, height = 5, dpi = 150)
+
+# -----------------------------------------------------------------------------
+# 8. Figures for the write-up: accuracy by tier, accuracy within level
+# -----------------------------------------------------------------------------
+OUT_LAB = c(pitch_speed_mph = "Throwing velocity", bat_speed_mph = "Bat speed")
+COLS = c("Throwing velocity" = "#257de0", "Bat speed" = "#f47230")
+
+tier_df = results %>% group_by(outcome, tier) %>% slice_min(cv_RMSE, n = 1, with_ties = FALSE) %>% ungroup() %>%
+  mutate(outcome = factor(OUT_LAB[outcome], OUT_LAB),
+         tier = factor(recode(tier, T0_free = "Free\n(level + weight)", T1_low_cost = "Low cost\n(+ jump mat / app)",
+                              T2_full_lab = "Full lab\n(+ force plate, dynamometer)"),
+                       c("Free\n(level + weight)", "Low cost\n(+ jump mat / app)", "Full lab\n(+ force plate, dynamometer)")))
+g_tier = ggplot(tier_df, aes(tier, cv_Rsq, fill = outcome)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = sprintf("%.2f\n+/- %.1f mph", cv_Rsq, cv_RMSE)), position = position_dodge(width = 0.75),
+            vjust = -0.25, size = 3.2, lineheight = 0.9, colour = "#191919") +
+  scale_fill_manual(values = COLS, name = NULL) +
+  scale_y_continuous(limits = c(0, 1.02), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  labs(x = NULL, y = "Cross-validated R-squared",
+       title = "A scale and a jump test get almost all the accuracy of a full lab",
+       caption = "Best model per tier, repeated 5-fold CV. Label: R-squared and typical error (RMSE).") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold"), plot.title.position = "plot", plot.caption = element_text(colour = "#666666"))
+ggsave("outputs/accuracy_by_tier.png", g_tier, width = 8, height = 5, dpi = 150, bg = "white")
+
+by_level = bind_rows(lapply(scouts, function(sc) {
+  r = sc$reference; y = r[[sc$outcome]]
+  r %>% mutate(y = y) %>% group_by(playing_level) %>%
+    summarise(n = n(), r2 = cor(y, oof_pred)^2, rmse = sqrt(mean((y - oof_pred)^2)), .groups = "drop") %>%
+    mutate(outcome = sc$outcome)
+}))
+write.csv(by_level, "outputs/accuracy_by_level.csv", row.names = FALSE)
+g_lvl = by_level %>% mutate(outcome = factor(OUT_LAB[outcome], OUT_LAB)) %>%
+  ggplot(aes(playing_level, r2, fill = outcome)) +
+  geom_col(position = position_dodge(width = 0.75), width = 0.7) +
+  geom_text(aes(label = sprintf("%.2f", r2)), position = position_dodge(width = 0.75), vjust = -0.4, size = 3.3, colour = "#191919") +
+  scale_fill_manual(values = COLS, name = NULL) +
+  scale_y_continuous(limits = c(0, 1), breaks = seq(0, 1, 0.25), expand = c(0, 0)) +
+  labs(x = NULL, y = "R-squared within level (out-of-fold)",
+       title = "The physical screen works best in high school",
+       caption = "Low-cost model, predictions for athletes not used to fit it. n: HS 411/225, College 272/266, Pro 57/65 (pitch/bat).") +
+  theme_minimal(base_size = 11) +
+  theme(legend.position = "top", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
+        plot.title = element_text(face = "bold"), plot.title.position = "plot", plot.caption = element_text(colour = "#666666"))
+ggsave("outputs/accuracy_by_level.png", g_lvl, width = 7, height = 4.5, dpi = 150, bg = "white")
 
 sessionInfo()
