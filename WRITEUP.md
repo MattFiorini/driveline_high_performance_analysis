@@ -1,6 +1,7 @@
 # Scouting from the weight room: what physical testing says about throwing velocity and bat speed
 
-**Data:** Driveline OpenBiomechanics `high_performance` dataset (1,934 assessments, 1,162 athletes), CC BY-NC-SA 4.0.
+**Data:** Driveline OpenBiomechanics `high_performance` dataset (1,934 assessments, 1,162 athletes), plus the
+`baseball_pitching` and `baseball_hitting` motion-capture modules (100 pitchers, 98 hitters). All CC BY-NC-SA 4.0.
 **Code:** everything below is reproduced by `Rscript run_all.R` (see [Reproducing](#reproducing)).
 
 ## Summary
@@ -22,6 +23,10 @@ who can throw or swing hard?
    not a different jump strategy or better elastic rebound.
 5. **Asymmetry, T-spine mobility and shoulder rotation strength don't separate elite athletes** once size and power are
    known. The v1 finding that asymmetry separates elite athletes came from a calculation error.
+6. **Movement is what turns capacity into speed.** In Driveline's motion-capture data (separate, mostly college athletes),
+   body size explains 4% of fastball velocity, and movement explains roughly half. Beyond size, faster throwers block
+   harder with the front leg (more force per body weight), rotate the trunk faster, get more layback and deliver more
+   energy to the arm. Faster swingers rotate the trunk and move the arms faster. Pelvis speed and timing matter little in both.
 
 ---
 
@@ -203,7 +208,92 @@ readings within 365 days of their speed test):
 
 Shoulder strength carries signal on its own, but body size and lower-body power already capture it.
 
-## 7. Using this as a coach
+## 7. Part 4: How elite throwers and swingers move (biomechanics)
+
+**Data.** The OpenBiomechanics pitching and hitting modules: marker-based motion capture with force plates in the
+mound and batter's box, summarised as point-of-interest (POI) metrics. 100 pitchers (411 fastballs, 2 to 5 per
+athlete) and 97 hitters with a Blast bat-speed reading (4 to 9 swings each), each from one session, mostly college
+(75 of the pitchers and 74 of the hitters). Code: `R/biomechanics_elite_movement.R`.
+
+**These are different athletes from the force-plate table, and the public files give no way to link them.** The
+tie-back is therefore between findings, not individuals.
+
+**Method.**
+- One row per athlete (mean of their trials), so repeated throws don't inflate the sample.
+- Kinetic measures were scaled to body size: ground reaction forces (GRF) in body weights, energy flow in J/kg, joint
+  moments per kg·m.
+- For every mechanic: its correlation with speed, and its standardised effect **after controlling body mass and
+  height**, which is the movement analogue of the upside gap. FDR correction across all mechanics (76 for pitching,
+  115 for hitting).
+- Elite uses the same thresholds: mean fastball ≥ 90 mph (13 pitchers) and mean Blast bat speed ≥ 70 mph (32 hitters).
+  Thirteen is too few for a reliable group comparison, so the continuous analysis leads and the elite comparison is
+  reported only where it adds something.
+- Cross-validated accuracy (10-fold, repeated 10 times) of body size alone vs. body size plus mechanics.
+
+### Body size explains little here; movement explains a lot
+
+| Model | Pitch velo R² | Pitch RMSE | Bat speed R² | Bat RMSE |
+|---|---|---|---|---|
+| Body mass + height | 0.04 | 4.7 mph | 0.17 | 4.8 mph |
+| + all mechanics | 0.67 | 2.8 mph | 0.34 | 4.3 mph |
+| + mechanics without near-output measures | 0.49 | 3.4 mph | 0.21 | 4.7 mph |
+
+"Near-output" measures are the energy arriving at the throwing arm just before release, and hand speed just before
+contact. They predict speed almost by construction, so the last row leaves them out.
+
+In a group of mostly physically mature college athletes, body mass correlates only 0.27 with fastball velocity
+(0.45 with bat speed). How they move accounts for roughly half of the spread in velocity. For hitters, bat speed is
+harder to explain from body movement alone.
+
+![Mechanics beyond size](outputs/biomech_mechanics_beyond_size.png)
+
+### Pitching: what faster throwers do, beyond their size
+
+Standardised effect on velocity after controlling mass and height (all FDR < 5%):
+
+- **Energy into the arm:** energy transferred from the trunk to the arm (+0.63) and into the elbow (+0.73) between foot
+  plant and release. This is the summary measure: harder throwers deliver more energy per kg to the arm.
+- **Faster trunk rotation:** peak torso rotation velocity +0.42.
+- **More arm load and layback:** shoulder horizontal abduction at foot plant +0.41 and peak layback (shoulder external
+  rotation) +0.41, then peak shoulder internal rotation velocity +0.38.
+- **A firmer front-leg block:** lead-leg peak GRF +0.38 (elite median 2.49 vs. 2.29 body weights), lead-leg braking
+  force +0.32. Rear-leg push-off force +0.30.
+- **More hip-shoulder separation at foot plant:** +0.31.
+- **Arm slot angle:** −0.30 (as defined by Driveline: the global forearm projection angle).
+- **Higher arm stress comes with it:** the shoulder internal rotation moment (+0.47) and elbow varus moment (+0.41)
+  per kg·m rise with velocity.
+
+**What doesn't matter beyond size:** peak pelvis rotation velocity (+0.08), pelvis-to-torso timing (+0.08), lead-knee
+extension velocity, rate of force development on the mound (+0.07), and (borderline, not significant) stride length
+and centre-of-mass speed toward the plate (+0.21 each).
+
+### Hitting: what faster swingers do, beyond their size
+
+- **Peak hand speed** +0.46, a near-output measure. Elite hitters (70+ mph) also differ after size adjustment
+  (+0.94 SD).
+- **Peak upper-arm speed** +0.35 (elite vs. rest, size-adjusted: +0.67 SD).
+- **Peak torso rotation velocity** +0.33. Its raw correlation is only 0.23 because body size masks it: among hitters of
+  the same size, trunk rotation speed matters.
+- Not significant after correction: attack angle (+0.25), pelvis rotation velocity (+0.24), lead-knee angle at foot plant
+  (+0.22), X-factor (hip-shoulder separation) at foot plant (−0.12) and centre-of-mass speed (+0.10).
+
+### How this ties back to the force-plate findings
+
+| Force-plate finding | What the movement data shows |
+|---|---|
+| Size matters more for hitters than throwers (+0.65 vs. +0.40 SD within level) | Same pattern: body mass correlates 0.45 with bat speed and 0.27 with fastball velocity |
+| Elite throwers produce more force per pound (squat jump, IMTP relative strength) | That force shows up on the mound: lead-leg GRF and braking per body weight, and rear-leg push-off, relate to velocity beyond size |
+| Jump strategy (depth, timing, RFD) doesn't separate elite throwers | Mound RFD, pelvis rotation speed and pelvis-torso timing don't either. What matters is how much force and rotation reach the trunk and arm |
+| The weight-room screen explains little within college and pro (R² 0.37 / 0.17 for throwers) | Within this mostly-college group, size explains 4% of velocity and movement roughly half. The upside gap is largely movement |
+| Shoulder rotation strength carried some signal | Shoulder IR velocity, layback and the shoulder IR moment all rise with velocity: a stronger shoulder may be what lets an athlete tolerate that load |
+| Hitters: hop RSI and braking separated elite | Hitters: trunk rotation and arm speed separate faster swingers; lower-body measures (pelvis speed, lead knee) are weaker |
+
+**Putting it together:** the weight room measures capacity (size and force per pound) and is the best screen at
+younger ages. The movement data shows what turns capacity into velocity once athletes mature: a firm front leg, fast
+trunk rotation and getting the arm loaded into layback, with that energy delivered to the arm. An athlete with a big
+positive upside gap (strong body, modest velocity) is the one to film first, looking at exactly those checkpoints.
+
+## 8. Using this as a coach
 
 1. **Measure three things:** body weight, CMJ height (best of 3, hands on hips; a jump mat or phone app is fine) and
    playing level. Calculate estimated peak power.
@@ -212,10 +302,12 @@ Shoulder strength carries signal on its own, but body size and lower-body power 
 3. **If a radar reading exists, look at the upside gap.** Physically elite but not yet throwing to it is the most
    coachable profile.
 4. **Lean on it hardest with young athletes.** At college and pro level it explains much less.
+5. **For athletes who test well but don't throw or swing to it, film them.** For throwers, check the front-leg block,
+   trunk rotation speed, layback and hip-shoulder separation at foot plant. For hitters, check trunk rotation and arm speed.
 
 The coach scoring page (`coach_tool/index.html`) does steps 1 to 3 for a roster.
 
-## 8. Limitations
+## 9. Limitations
 
 - **Cross-sectional.** One snapshot per athlete, with speed measured within two weeks of testing. This shows what speed
   a body typically produces now, not who will become elite or what training would change. 253 pitchers have repeat
@@ -224,10 +316,13 @@ The coach scoring page (`coach_tool/index.html`) does steps 1 to 3 for a roster.
   compared with a typical high-school or college roster.
 - **No age, height or handedness.** Within high school, maturation likely does much of the work that body weight is credited with.
 - **Small elite pitcher group.** 56 athletes; adjusted effects around ±0.3 SD have wide intervals.
+- **Biomechanics athletes are separate.** The pitching and hitting samples (100 and 97 athletes, 13 and 32 elite) can't be
+  linked to the force-plate athletes. They are mostly college, lab-tested and fastball-only for pitching. The links in
+  section 7 are consistent patterns, not proof that the same athletes show both.
 - **Equipment differences.** Jump height here is impulse-momentum CMJ height from force plates. A jump mat or app can
   read 1 to 3 cm differently, so benchmarks should be checked against the coach's own device.
 
-## 9. What changed from v1 (`high_performance_analysis.R`)
+## 10. What changed from v1 (`high_performance_analysis.R`)
 
 | # | v1 issue | Impact | Fix |
 |---|---|---|---|
@@ -248,7 +343,7 @@ The coach scoring page (`coach_tool/index.html`) does steps 1 to 3 for a roster.
 
 ```
 Rscript run_all.R                      # about 2 minutes
-HP_OBP_CSV=/path/to/hp_obp.csv Rscript run_all.R   # use a local copy instead of downloading
+HP_OBP_CSV=/path/to/hp_obp.csv OBP_DIR=/path/to/openbiomechanics Rscript run_all.R   # local copies instead of downloading
 ```
 
 Packages: dplyr, tidyr, ggplot2, caret, glmnet, ranger, jsonlite.
@@ -258,6 +353,7 @@ Packages: dplyr, tidyr, ggplot2, caret, glmnet, ranger, jsonlite.
 | `R/scouting_model.R` | Cleaning, feature tiers, model comparison, importance, accuracy by level, benchmarks, upside gap |
 | `R/elite_group_comparison.R` | 90+ / 70+ mph elite vs. rest: raw and adjusted effect sizes, floors |
 | `R/shoulder_strength_side_check.R` | Throwing-side inference and the shoulder strength / T-spine test |
+| `R/biomechanics_elite_movement.R` | Pitching and hitting motion-capture analysis: mechanics vs. speed beyond size, elite comparison, size vs. mechanics CV |
 | `R/export_coach_model.R` | Three-input model exported to `outputs/coach_model.json` for the coach page |
 | `coach_tool/index.html` | Coach scoring page (open in any browser) |
 | `outputs/` | Every table and figure referenced above |
