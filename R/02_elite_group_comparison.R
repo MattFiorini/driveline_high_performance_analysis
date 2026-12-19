@@ -19,13 +19,13 @@
 # athletes, and the share of non-elite athletes already above it.
 #
 # Data: Driveline OpenBiomechanics (CC BY-NC-SA 4.0). Run from repo root:
-#   Rscript R/elite_group_comparison.R
+#   Rscript R/02_elite_group_comparison.R
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2) })
 
 DATA_URL = "https://raw.githubusercontent.com/drivelineresearch/openbiomechanics/main/high_performance/data/hp_obp.csv"
 raw = read.csv(Sys.getenv("HP_OBP_CSV", DATA_URL))
-dir.create("outputs", showWarnings = FALSE)
+for (d in c("outputs/figures", "outputs/tables", "outputs/models")) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 ELITE = c(pitch_speed_mph = 90, bat_speed_mph = 70)
 
 # metric, label, group ---------------------------------------------------------
@@ -138,13 +138,13 @@ compare = function(outcome) {
 }
 
 res = bind_rows(compare("pitch_speed_mph"), compare("bat_speed_mph"))
-write.csv(res, "outputs/elite_vs_rest_comparison.csv", row.names = FALSE)
+write.csv(res, "outputs/tables/elite_vs_rest_comparison.csv", row.names = FALSE)
 
 # who is elite? (fixed thresholds are mostly a college / pro group)
 mix = bind_rows(lapply(names(ELITE), function(o) latest_with(o) %>%
   count(playing_level, elite) %>% group_by(playing_level) %>%
   mutate(share = n / sum(n), outcome = o) %>% ungroup()))
-write.csv(mix, "outputs/elite_level_mix.csv", row.names = FALSE)
+write.csv(mix, "outputs/tables/elite_level_mix.csv", row.names = FALSE)
 print(mix %>% filter(elite))
 
 # floors: 10th percentile of low-cost metrics among elite; share of rest above it
@@ -160,7 +160,7 @@ floors = bind_rows(lapply(names(ELITE), function(o) {
                share_rest_at_or_above_floor = mean(r >= fl, na.rm = TRUE))
   }))
 }))
-write.csv(floors, "outputs/elite_floors.csv", row.names = FALSE)
+write.csv(floors, "outputs/tables/elite_floors.csv", row.names = FALSE)
 print(floors, digits = 3)
 
 # -----------------------------------------------------------------------------
@@ -189,7 +189,7 @@ p = ggplot(plot_df, aes(y = label)) +
   theme(legend.position = "top", strip.placement = "outside", strip.text.y.left = element_text(angle = 0, hjust = 1, face = "bold"),
         panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
         plot.title = element_text(face = "bold", size = 11), plot.title.position = "plot", plot.caption = element_text(colour = "#666666"))
-ggsave("outputs/elite_vs_rest_effects.png", p, width = 11, height = 9.5, dpi = 150, bg = "white")
+ggsave("outputs/figures/elite_vs_rest_effects.png", p, width = 11, height = 9.5, dpi = 150, bg = "white")
 
 print(res %>% transmute(outcome = substr(outcome, 1, 5), label, n_e = n_elite, med_e = signif(median_elite, 4),
                         med_r = signif(median_rest, 4), g_raw = round(g_raw, 2), q_raw = signif(q_raw, 2),

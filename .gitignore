@@ -1,0 +1,12 @@
+# R session files
+.Rhistory
+.RData
+.Rproj.user/
+*.Rproj
+
+# Large regenerated model objects (rebuild with: Rscript run_all.R)
+outputs/models/*.rds
+
+# OS / editor
+.DS_Store
+Thumbs.db

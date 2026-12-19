@@ -18,14 +18,34 @@ Headlines:
 
 ## Repository layout
 
-| Path | Contents |
-|---|---|
-| `WRITEUP.md` | Consolidated write-up: data context, methods, results, coach guidance, limitations |
-| `run_all.R` | Reproduces every output (`Rscript run_all.R`) |
-| `R/` | Analysis scripts (prediction model, elite comparison, shoulder/side check, biomechanics, coach model export) |
-| `outputs/` | Tables and figures used in the write-up |
-| `coach_tool/index.html` | Coach scoring page, opens in any browser |
-| `high_performance_analysis.R`, `Athletic Performance Analysis.Rmd` | Original (v1) analysis, kept for reference |
+```
+WRITEUP.md                  consolidated write-up (start here)
+run_all.R                   reproduces every output: Rscript run_all.R
+R/
+  01_scouting_model.R              weight-room prediction model, benchmarks, upside gap
+  02_elite_group_comparison.R      90+ / 70+ mph elite vs. rest
+  03_shoulder_strength_side_check.R shoulder strength, T-spine, throwing side
+  04_biomechanics_elite_movement.R pitching / hitting motion-capture analysis
+  05_export_coach_model.R          portable model + builds coach_tool/index.html
+coach_tool/
+  template.html             coach page source
+  index.html                built coach page (open in any browser)
+outputs/
+  figures/                  charts used in the write-up
+  tables/                   result tables (CSV)
+  models/                   coach_model.json (.rds model objects are regenerated, not committed)
+archive/v1/                 original v1 analysis, kept unchanged for reference
+```
+
+## Running it
+
+```
+Rscript run_all.R
+```
+
+Takes about 2 minutes and downloads the Driveline data from GitHub. To use local copies instead, set
+`HP_OBP_CSV=/path/to/hp_obp.csv` and `OBP_DIR=/path/to/openbiomechanics`. Packages: dplyr, tidyr, ggplot2, caret,
+glmnet, ranger, jsonlite.
 
 ## Data licence and attribution
 

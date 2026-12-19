@@ -4,7 +4,7 @@
 # Goal: give a coach with limited resources a defensible way to flag athletes
 # whose physical profile suggests they can become elite throwers / hitters.
 #
-# What changed vs. high_performance_analysis.R (see WRITEUP.md for the full write-up):
+# What changed vs. archive/v1/high_performance_analysis.R (see WRITEUP.md, section 10):
 #   * playing_level is KEPT. It is the biggest confounder (HS avg 71 mph vs
 #     College/Pro 83 mph) and the comparison a coach actually needs is
 #     "elite for his level".
@@ -35,7 +35,7 @@
 #     vs. level peers, and an "upside gap" for athletes who already have a
 #     radar reading.
 #
-# Run from the repo root:  Rscript R/scouting_model.R
+# Run from the repo root:  Rscript R/01_scouting_model.R
 # Outputs are written to outputs/.
 # =============================================================================
 
@@ -49,7 +49,7 @@ suppressPackageStartupMessages({
 })
 
 set.seed(2026)
-dir.create("outputs", showWarnings = FALSE)
+for (d in c("outputs/figures", "outputs/tables", "outputs/models")) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
 DATA_URL = "https://raw.githubusercontent.com/drivelineresearch/openbiomechanics/main/high_performance/data/hp_obp.csv"
 raw = read.csv(Sys.getenv("HP_OBP_CSV", DATA_URL))
@@ -149,7 +149,7 @@ cuts = bind_rows(
   elite_cut(pitch_df, "pitch_speed_mph") %>% mutate(outcome = "pitch_speed_mph"),
   elite_cut(hit_df, "bat_speed_mph")     %>% mutate(outcome = "bat_speed_mph"))
 print(cuts)
-write.csv(cuts, "outputs/elite_thresholds_by_level.csv", row.names = FALSE)
+write.csv(cuts, "outputs/tables/elite_thresholds_by_level.csv", row.names = FALSE)
 
 flag_elite = function(df, outcome) {
   df %>% left_join(cuts %>% filter(outcome == !!outcome) %>% select(playing_level, elite_cut_p75),
@@ -175,7 +175,7 @@ asym_check = function(df, outcome) {
 }
 asym = bind_rows(asym_check(pitch_df, "pitch_speed_mph"), asym_check(hit_df, "bat_speed_mph"))
 print(asym, digits = 3)
-write.csv(asym, "outputs/asymmetry_check.csv", row.names = FALSE)
+write.csv(asym, "outputs/tables/asymmetry_check.csv", row.names = FALSE)
 
 # -----------------------------------------------------------------------------
 # 4. Model comparison: tiers x models, repeated 5-fold CV, preprocessing in-fold
@@ -231,7 +231,7 @@ for (outcome in c("pitch_speed_mph", "bat_speed_mph")) {
 }
 results = bind_rows(results)
 print(results, digits = 3)
-write.csv(results, "outputs/model_comparison.csv", row.names = FALSE)
+write.csv(results, "outputs/tables/model_comparison.csv", row.names = FALSE)
 
 # -----------------------------------------------------------------------------
 # 5. Which low-cost metrics matter? (permutation importance, T1 random forest)
@@ -240,12 +240,12 @@ imp = bind_rows(lapply(c("pitch_speed_mph", "bat_speed_mph"), function(outcome) 
   vi = varImp(models[[paste(outcome, "T1_low_cost", "ranger", sep = "|")]], scale = TRUE)$importance
   data.frame(outcome, feature = rownames(vi), importance = vi$Overall)
 }))
-write.csv(imp, "outputs/feature_importance_low_cost.csv", row.names = FALSE)
+write.csv(imp, "outputs/tables/feature_importance_low_cost.csv", row.names = FALSE)
 g = ggplot(imp, aes(importance, reorder(feature, importance))) +
   geom_col(fill = "#2b6cb0") + facet_wrap(~outcome) +
   labs(x = "Permutation importance (scaled 0-100)", y = NULL,
        title = "Low-cost metrics: what drives predicted speed") + theme_minimal(base_size = 11)
-ggsave("outputs/feature_importance_low_cost.png", g, width = 9, height = 5, dpi = 150)
+ggsave("outputs/figures/feature_importance_low_cost.png", g, width = 9, height = 5, dpi = 150)
 
 # -----------------------------------------------------------------------------
 # 6. Coach benchmarks: low-cost metrics, elite vs. rest, by level
@@ -257,7 +257,7 @@ benchmarks = function(df, outcome) {
     mutate(outcome = outcome, .before = 1)
 }
 bench = bind_rows(benchmarks(pitch_df, "pitch_speed_mph"), benchmarks(hit_df, "bat_speed_mph"))
-write.csv(bench, "outputs/coach_benchmarks_by_level.csv", row.names = FALSE)
+write.csv(bench, "outputs/tables/coach_benchmarks_by_level.csv", row.names = FALSE)
 
 # -----------------------------------------------------------------------------
 # 7. Scouting tool: low-cost model + calibrated range + upside gap
@@ -275,7 +275,7 @@ build_scout = function(outcome) {
        elite_cut = cuts %>% filter(outcome == !!outcome))
 }
 scouts = list(pitch = build_scout("pitch_speed_mph"), bat = build_scout("bat_speed_mph"))
-saveRDS(scouts, "outputs/scouting_models.rds")
+saveRDS(scouts, "outputs/models/scouting_models.rds")
 
 # score_athletes(): new_df needs playing_level + body_weight_lbs + cmj_jump_height_cm;
 # every other T1 column is optional (median-imputed if missing).
@@ -317,7 +317,7 @@ demo = pitch_df %>%
   arrange(desc(upside_gap)) %>%
   select(athlete_uid, playing_level, body_weight_lbs, cmj_jump_height_cm,
          est_peak_power_w, pitch_speed_mph, expected, elite_cut_p75, upside_gap)
-write.csv(demo, "outputs/pitching_development_candidates.csv", row.names = FALSE)
+write.csv(demo, "outputs/tables/pitching_development_candidates.csv", row.names = FALSE)
 cat(sprintf("\nPitching development candidates (projectable, not yet elite): %d\n", nrow(demo)))
 
 template = data.frame(athlete = c("Example A", "Example B"),
@@ -325,7 +325,7 @@ template = data.frame(athlete = c("Example A", "Example B"),
                       body_weight_lbs = c(175, 160), cmj_jump_height_cm = c(42, 33),
                       hop_rsi = c(NA, NA), tspine_rom_avg = c(NA, NA),
                       pitch_speed_mph = c(78, NA))
-write.csv(template, "outputs/athlete_input_template.csv", row.names = FALSE)
+write.csv(template, "outputs/tables/athlete_input_template.csv", row.names = FALSE)
 print(score_athletes(template, scouts))
 
 # Quick-look plot: expected vs actual, by level
@@ -335,7 +335,7 @@ p = scouts$pitch$reference %>%
   labs(x = "Expected velo from low-cost metrics (out-of-fold)", y = "Actual velo (mph)",
        colour = NULL, title = "Points below the line: body ahead of the arm (upside)") +
   theme_minimal(base_size = 11)
-ggsave("outputs/pitch_expected_vs_actual.png", p, width = 7, height = 5, dpi = 150)
+ggsave("outputs/figures/pitch_expected_vs_actual.png", p, width = 7, height = 5, dpi = 150)
 
 # -----------------------------------------------------------------------------
 # 8. Figures for the write-up: accuracy by tier, accuracy within level
@@ -360,7 +360,7 @@ g_tier = ggplot(tier_df, aes(tier, cv_Rsq, fill = outcome)) +
   theme_minimal(base_size = 11) +
   theme(legend.position = "top", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold"), plot.title.position = "plot", plot.caption = element_text(colour = "#666666"))
-ggsave("outputs/accuracy_by_tier.png", g_tier, width = 8, height = 5, dpi = 150, bg = "white")
+ggsave("outputs/figures/accuracy_by_tier.png", g_tier, width = 8, height = 5, dpi = 150, bg = "white")
 
 by_level = bind_rows(lapply(scouts, function(sc) {
   r = sc$reference; y = r[[sc$outcome]]
@@ -368,7 +368,7 @@ by_level = bind_rows(lapply(scouts, function(sc) {
     summarise(n = n(), r2 = cor(y, oof_pred)^2, rmse = sqrt(mean((y - oof_pred)^2)), .groups = "drop") %>%
     mutate(outcome = sc$outcome)
 }))
-write.csv(by_level, "outputs/accuracy_by_level.csv", row.names = FALSE)
+write.csv(by_level, "outputs/tables/accuracy_by_level.csv", row.names = FALSE)
 g_lvl = by_level %>% mutate(outcome = factor(OUT_LAB[outcome], OUT_LAB)) %>%
   ggplot(aes(playing_level, r2, fill = outcome)) +
   geom_col(position = position_dodge(width = 0.75), width = 0.7) +
@@ -381,6 +381,6 @@ g_lvl = by_level %>% mutate(outcome = factor(OUT_LAB[outcome], OUT_LAB)) %>%
   theme_minimal(base_size = 11) +
   theme(legend.position = "top", panel.grid.major.x = element_blank(), panel.grid.minor = element_blank(),
         plot.title = element_text(face = "bold"), plot.title.position = "plot", plot.caption = element_text(colour = "#666666"))
-ggsave("outputs/accuracy_by_level.png", g_lvl, width = 7, height = 4.5, dpi = 150, bg = "white")
+ggsave("outputs/figures/accuracy_by_level.png", g_lvl, width = 7, height = 4.5, dpi = 150, bg = "white")
 
 sessionInfo()
