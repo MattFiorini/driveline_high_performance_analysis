@@ -20,7 +20,7 @@
 # readings (within 365 days of the velo / bat-speed test). Shoulder readings
 # > 150 or < 5 are treated as entry errors.
 #
-# Run from the repo root:  Rscript R/shoulder_strength_side_check.R
+# Run from the repo root:  Rscript R/03_shoulder_strength_side_check.R
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(ranger) })
 set.seed(7)
@@ -99,6 +99,6 @@ res = bind_rows(lapply(c("pitch", "bat"), function(o) {
   }))))
 }))
 print(res, digits = 3)
-dir.create("outputs", showWarnings = FALSE)
-write.csv(res, "outputs/shoulder_strength_side_check.csv", row.names = FALSE)
-write.csv(side_check, "outputs/throwing_side_inference.csv", row.names = FALSE)
+for (d in c("outputs/figures", "outputs/tables", "outputs/models")) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+write.csv(res, "outputs/tables/shoulder_strength_side_check.csv", row.names = FALSE)
+write.csv(side_check, "outputs/tables/throwing_side_inference.csv", row.names = FALSE)

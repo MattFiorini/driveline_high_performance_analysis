@@ -1,5 +1,6 @@
 # =============================================================================
-# Portable coach model -> outputs/coach_model.json (used by coach_tool/index.html)
+# Portable coach model -> outputs/models/coach_model.json, embedded into
+# coach_tool/index.html (built from coach_tool/template.html)
 #
 # A small polynomial regression on the three inputs every coach can collect:
 # playing level, body weight (lb) and counter-movement jump height (cm).
@@ -7,7 +8,7 @@
 # accuracy as the random forest on all low-cost metrics (5.30 / 4.15), but it
 # fits in a few coefficients so it runs in a browser with no R.
 #
-# Run from the repo root:  Rscript R/export_coach_model.R
+# Run from the repo root:  Rscript R/05_export_coach_model.R
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(jsonlite) })
 set.seed(2026)
@@ -60,5 +61,11 @@ build = function(o) {
 
 out = list(source = "Driveline OpenBiomechanics hp_obp.csv", formula = deparse(FORM),
            pitch = build("pitch"), bat = build("bat"))
-dir.create("outputs", showWarnings = FALSE)
-write_json(out, "outputs/coach_model.json", auto_unbox = TRUE, digits = 8, pretty = TRUE)
+for (d in c("outputs/figures", "outputs/tables", "outputs/models")) dir.create(d, recursive = TRUE, showWarnings = FALSE)
+write_json(out, "outputs/models/coach_model.json", auto_unbox = TRUE, digits = 8, pretty = TRUE)
+
+# Build the coach page: embed the model JSON into coach_tool/template.html
+tpl = paste(readLines("coach_tool/template.html", warn = FALSE), collapse = "\n")
+model_js = gsub("</", "<\\/", as.character(toJSON(out, auto_unbox = TRUE, digits = 8)), fixed = TRUE)
+writeLines(sub("__MODEL__", model_js, tpl, fixed = TRUE), "coach_tool/index.html")
+cat("Wrote outputs/models/coach_model.json and coach_tool/index.html\n")

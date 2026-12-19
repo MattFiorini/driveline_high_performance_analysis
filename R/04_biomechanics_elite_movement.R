@@ -11,7 +11,7 @@
 # Unit of analysis: the athlete (mean of their 2-9 trials from one session), so
 # repeated trials don't inflate sample size. 100 pitchers (fastballs), 98 hitters.
 #
-# Outcomes / elite thresholds (same as R/elite_group_comparison.R):
+# Outcomes / elite thresholds (same as R/02_elite_group_comparison.R):
 #   pitch velo (mean fastball)  >= 90 mph
 #   bat speed  (Blast sensor, mean) >= 70 mph   (marker-based max bat speed is
 #              also reported; r = 0.74 with Blast at the swing level)
@@ -30,12 +30,12 @@
 # and compare cross-validated accuracy of size-only vs size + mechanics, then
 # test whether the lead-leg block works through trunk rotation / arm energy.
 #
-# Run from the repo root:  Rscript R/biomechanics_elite_movement.R
+# Run from the repo root:  Rscript R/04_biomechanics_elite_movement.R
 # Optional: OBP_DIR=/path/to/openbiomechanics to read a local clone.
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(tidyr); library(ggplot2); library(glmnet) })
 set.seed(2026)
-dir.create("outputs", showWarnings = FALSE)
+for (d in c("outputs/figures", "outputs/tables", "outputs/models")) dir.create(d, recursive = TRUE, showWarnings = FALSE)
 
 OBP = Sys.getenv("OBP_DIR", "https://raw.githubusercontent.com/drivelineresearch/openbiomechanics/main")
 rd = function(p) read.csv(file.path(OBP, p))
@@ -116,9 +116,9 @@ size_rows = function(df, sport) bind_rows(lapply(c("mass_kg", "height_m", "age")
 ps = mech_stats(pitch, p_mech, "pitching")
 hs = mech_stats(hit, h_mech, "hitting")
 res = bind_rows(ps, hs)
-write.csv(res, "outputs/biomech_mechanics_vs_speed.csv", row.names = FALSE)
+write.csv(res, "outputs/tables/biomech_mechanics_vs_speed.csv", row.names = FALSE)
 sz = bind_rows(size_rows(pitch, "pitching"), size_rows(hit, "hitting"))
-write.csv(sz, "outputs/biomech_size_vs_speed.csv", row.names = FALSE)
+write.csv(sz, "outputs/tables/biomech_size_vs_speed.csv", row.names = FALSE)
 print(sz, digits = 3)
 
 show = function(x, k = 15) print(x %>% head(k) %>% transmute(metric, r_raw = round(r_raw, 2), q_raw = signif(q_raw, 2),
@@ -162,7 +162,7 @@ cvres = bind_rows(cv_compare(pitch, p_mech, "pitching"), cv_compare(hit, h_mech,
                     mutate(model = "Body mass + height + mechanics without near-output measures")) %>%
   arrange(sport)
 print(cvres, digits = 3)
-write.csv(cvres, "outputs/biomech_size_vs_mechanics_cv.csv", row.names = FALSE)
+write.csv(cvres, "outputs/tables/biomech_size_vs_mechanics_cv.csv", row.names = FALSE)
 
 # -----------------------------------------------------------------------------
 # 5. Figure: mechanics that relate to speed beyond body size
@@ -209,7 +209,7 @@ gp = ggplot(fig, aes(beta_size, label)) +
   theme(legend.position = "top", panel.grid.minor = element_blank(), panel.grid.major.y = element_blank(),
         plot.title = element_text(face = "bold", size = 11), plot.title.position = "plot",
         strip.text = element_text(face = "bold", hjust = 0), plot.caption = element_text(colour = "#666666", hjust = 0))
-ggsave("outputs/biomech_mechanics_beyond_size.png", gp, width = 9, height = 8, dpi = 150, bg = "white")
+ggsave("outputs/figures/biomech_mechanics_beyond_size.png", gp, width = 9, height = 8, dpi = 150, bg = "white")
 
 # -----------------------------------------------------------------------------
 # 6. Does the front-leg block work by driving energy up the chain?
@@ -246,6 +246,6 @@ chain = bind_rows(chain,
   eff(y ~ grf + arm + mass + height, "controlling size + trunk-to-arm energy"),
   eff(y ~ grf + trunk + arm + mass + height, "controlling size + both"))
 print(chain, digits = 3)
-write.csv(chain, "outputs/biomech_lead_leg_chain_check.csv", row.names = FALSE)
+write.csv(chain, "outputs/tables/biomech_lead_leg_chain_check.csv", row.names = FALSE)
 
-saveRDS(list(pitch = pitch, hit = hit), "outputs/biomech_athlete_tables.rds")
+saveRDS(list(pitch = pitch, hit = hit), "outputs/models/biomech_athlete_tables.rds")

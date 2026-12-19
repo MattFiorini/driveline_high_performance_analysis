@@ -74,9 +74,9 @@ into the model.
 ## 4. Part 1: What predicts speed
 
 **Method.** Each tier was fit with elastic net (glmnet) and random forest (ranger), scored with repeated 5-fold
-cross-validation (5 × 5). Code: `R/scouting_model.R`.
+cross-validation (5 × 5). Code: `R/01_scouting_model.R`.
 
-![Accuracy by tier](outputs/accuracy_by_tier.png)
+![Accuracy by tier](outputs/figures/accuracy_by_tier.png)
 
 | Tier | Pitch velo R² | Pitch RMSE | Bat speed R² | Bat RMSE |
 |---|---|---|---|---|
@@ -85,18 +85,18 @@ cross-validation (5 × 5). Code: `R/scouting_model.R`.
 | Full lab (35 inputs) | 0.81 | 5.3 mph | 0.76 | 4.1 mph |
 
 A three-input regression (level, weight, CMJ height only) reaches the same accuracy: 5.33 mph and 4.13 mph
-(`R/export_coach_model.R`).
+(`R/05_export_coach_model.R`).
 
 **What drives the prediction.** Permutation importance in the low-cost random forest, scaled to 100:
 
-![Feature importance](outputs/feature_importance_low_cost.png)
+![Feature importance](outputs/figures/feature_importance_low_cost.png)
 
 Estimated peak power ranks first for both (100), then body weight (41 throwing / 44 hitting) and CMJ height (33 / 19).
 Hop-test metrics score about 6 or less, and T-spine rotation 1 or less.
 
 **Accuracy within each level.**
 
-![Accuracy by level](outputs/accuracy_by_level.png)
+![Accuracy by level](outputs/figures/accuracy_by_level.png)
 
 Most of the overall R² comes from separating small, young athletes from big, mature ones. That is exactly the
 comparison a high-school coach is making, so the screen is most useful there. Among college and pro pitchers, body
@@ -108,13 +108,13 @@ throwers; 63.4 / 71.3 / 72.1 mph for hitters), predicted speed ranks elite athle
 
 **Expected vs. actual.**
 
-![Expected vs actual](outputs/pitch_expected_vs_actual.png)
+![Expected vs actual](outputs/figures/pitch_expected_vs_actual.png)
 
 Athletes below the line throw slower than their body predicts. That "upside gap" usually points to a mechanics or
 skill opportunity: 32 Driveline pitchers have an elite physical profile for their level without elite velocity
-(`outputs/pitching_development_candidates.csv`).
+(`outputs/tables/pitching_development_candidates.csv`).
 
-**Level benchmarks** (medians, `outputs/coach_benchmarks_by_level.csv`):
+**Level benchmarks** (medians, `outputs/tables/coach_benchmarks_by_level.csv`):
 
 | Throwers | Weight | CMJ height | Est. peak power |
 |---|---|---|---|
@@ -135,12 +135,12 @@ standard-deviation units, with false-discovery-rate (FDR) correction:
 2. **Adjusted for playing level + body weight**: do elite athletes differ *for their size and level*?
 3. **Adjusted for level + weight + CMJ height**: does anything matter beyond the cheap tests?
 
-Code: `R/elite_group_comparison.R`. Full results: `outputs/elite_vs_rest_comparison.csv`.
+Code: `R/02_elite_group_comparison.R`. Full results: `outputs/tables/elite_vs_rest_comparison.csv`.
 
 **Who is elite.** 56 of 740 throwers (4 high school, 36 college, 16 pro) and 133 of 556 hitters (6 high school,
 94 college, 33 pro). A fixed threshold is mostly a college/pro group, which is why level is adjusted for.
 
-![Elite vs rest](outputs/elite_vs_rest_effects.png)
+![Elite vs rest](outputs/figures/elite_vs_rest_effects.png)
 
 ### What separates them
 
@@ -174,7 +174,7 @@ peak power, which is itself calculated from weight and jump height). This agrees
 
 ### Elite floors
 
-Ninety percent of elite athletes clear these marks (`outputs/elite_floors.csv`). They work as a
+Ninety percent of elite athletes clear these marks (`outputs/tables/elite_floors.csv`). They work as a
 necessary-but-not-sufficient screen:
 
 | Metric | 90+ mph throwers | Other throwers above it | 70+ mph hitters | Other hitters above it |
@@ -190,9 +190,9 @@ Peak power is the sharpest filter: only about a quarter of non-elite athletes re
 
 **Asymmetry.** Regressing speed on level, weight, estimated power and each absolute asymmetry metric, none of the 12
 tests is meaningful (one p = 0.02, negative direction, which does not survive correction for 12 tests;
-`outputs/asymmetry_check.csv`).
+`outputs/tables/asymmetry_check.csv`).
 
-**Shoulder strength, T-spine and throwing side** (`R/shoulder_strength_side_check.R`). The left/right readings don't
+**Shoulder strength, T-spine and throwing side** (`R/03_shoulder_strength_side_check.R`). The left/right readings don't
 reveal throwing side. Higher ER and lower IR on the same side appears in only 44% of tests, side differences in ER and IR
 are uncorrelated (r = 0.10), and the right side reads higher ER in only 59% of tests, against a right-handed share
 of roughly 75 to 85%. Treating the higher-ER shoulder as dominant and comparing by cross-validation (athletes with all six
@@ -213,7 +213,7 @@ Shoulder strength carries signal on its own, but body size and lower-body power 
 **Data.** The OpenBiomechanics pitching and hitting modules: marker-based motion capture with force plates in the
 mound and batter's box, summarised as point-of-interest (POI) metrics. 100 pitchers (411 fastballs, 2 to 5 per
 athlete) and 97 hitters with a Blast bat-speed reading (4 to 9 swings each), each from one session, mostly college
-(75 of the pitchers and 74 of the hitters). Code: `R/biomechanics_elite_movement.R`.
+(75 of the pitchers and 74 of the hitters). Code: `R/04_biomechanics_elite_movement.R`.
 
 **These are different athletes from the force-plate table, and the public files give no way to link them.** The
 tie-back is therefore between findings, not individuals.
@@ -245,7 +245,7 @@ In a group of mostly physically mature college athletes, body mass correlates on
 (0.45 with bat speed). How they move accounts for roughly half of the spread in velocity. For hitters, bat speed is
 harder to explain from body movement alone.
 
-![Mechanics beyond size](outputs/biomech_mechanics_beyond_size.png)
+![Mechanics beyond size](outputs/figures/biomech_mechanics_beyond_size.png)
 
 ### Pitching: what faster throwers do, beyond their size
 
@@ -293,7 +293,7 @@ and centre-of-mass speed toward the plate (+0.21 each).
 A common coaching idea is that a firm front leg works by stopping the lower body so energy flows up into the trunk and
 arm. If so, throwers with a harder block should also rotate the trunk faster and move more energy into the arm, and the
 block's effect on velocity should shrink once those are held equal. Comparing throwers of the same size and height
-(`outputs/biomech_lead_leg_chain_check.csv`):
+(`outputs/tables/biomech_lead_leg_chain_check.csv`):
 
 | Lead-leg peak GRF vs. … (size-controlled) | Correlation | p |
 |---|---|---|
@@ -363,7 +363,7 @@ The coach scoring page (`coach_tool/index.html`) does steps 1 to 3 for a roster.
 - **Equipment differences.** Jump height here is impulse-momentum CMJ height from force plates. A jump mat or app can
   read 1 to 3 cm differently, so benchmarks should be checked against the coach's own device.
 
-## 10. What changed from v1 (`high_performance_analysis.R`)
+## 10. What changed from v1 (`archive/v1/high_performance_analysis.R`)
 
 | # | v1 issue | Impact | Fix |
 |---|---|---|---|
@@ -391,11 +391,12 @@ Packages: dplyr, tidyr, ggplot2, caret, glmnet, ranger, jsonlite.
 
 | File | What it does |
 |---|---|
-| `R/scouting_model.R` | Cleaning, feature tiers, model comparison, importance, accuracy by level, benchmarks, upside gap |
-| `R/elite_group_comparison.R` | 90+ / 70+ mph elite vs. rest: raw and adjusted effect sizes, floors |
-| `R/shoulder_strength_side_check.R` | Throwing-side inference and the shoulder strength / T-spine test |
-| `R/biomechanics_elite_movement.R` | Pitching and hitting motion-capture analysis: mechanics vs. speed beyond size, elite comparison, size vs. mechanics CV |
-| `R/export_coach_model.R` | Three-input model exported to `outputs/coach_model.json` for the coach page |
-| `coach_tool/index.html` | Coach scoring page (open in any browser) |
-| `outputs/` | Every table and figure referenced above |
-| `high_performance_analysis.R`, `Athletic Performance Analysis.Rmd` | Original v1 analysis, kept for reference |
+| `R/01_scouting_model.R` | Cleaning, feature tiers, model comparison, importance, accuracy by level, benchmarks, upside gap |
+| `R/02_elite_group_comparison.R` | 90+ / 70+ mph elite vs. rest: raw and adjusted effect sizes, floors |
+| `R/03_shoulder_strength_side_check.R` | Throwing-side inference and the shoulder strength / T-spine test |
+| `R/04_biomechanics_elite_movement.R` | Pitching and hitting motion-capture analysis: mechanics vs. speed beyond size, elite comparison, size vs. mechanics CV |
+| `R/05_export_coach_model.R` | Three-input model exported to `outputs/models/coach_model.json` and built into the coach page |
+| `coach_tool/template.html`, `coach_tool/index.html` | Coach scoring page: the template, and the built page (open in any browser) |
+| `outputs/figures/`, `outputs/tables/` | Every figure and table referenced above |
+| `outputs/models/` | `coach_model.json`; the larger `.rds` model objects are regenerated by `run_all.R` and not committed |
+| `archive/v1/` | Original v1 analysis, kept unchanged for reference |
