@@ -1,0 +1,7 @@
+"playing_level","n","median","elite_cut_p75","outcome"
+"High School",411,72.9,79.6,"pitch_speed_mph"
+"College",272,84.8,88.525,"pitch_speed_mph"
+"Pro",57,87.8,90.2,"pitch_speed_mph"
+"High School",225,59.4,63.4,"bat_speed_mph"
+"College",266,68.25,71.3,"bat_speed_mph"
+"Pro",65,69.7,72.1,"bat_speed_mph"

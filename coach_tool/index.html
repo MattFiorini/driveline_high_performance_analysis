@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Athlete speed scout</title>
+<meta name="claude:search" content="A scouting calculator for baseball coaches. Enter an athlete's playing level, body weight and jump height, measured in the weight room, to see expected throwing velocity and bat speed, a likely range, a percentile against same-level peers and an upside gap against their radar reading. Keeps a sortable roster of athletes. Green scoreboard-style panel with speed strips.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1310);--ink:light-dark(#111614,#eef3ef);--mute:light-dark(#56605a,#a5b0a9);--line:light-dark(#dfe4e0,#26302b);--grass:light-dark(#1d5f37,#164a2b);--grass2:light-dark(#2a7a4a,#1f5f39);--chalk:#f6f8f4;--clay:#e2703a;--card:light-dark(#f4f6f3,#151d18)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.num{font-family:"Barlow Condensed",Inter,sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,5vw,46px)}
+h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:12px}
+.band{padding-block:clamp(24px,4vw,56px);padding-inline:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+header.band{padding-bottom:18px}
+header p{margin:8px 0 0;color:var(--mute);max-width:70ch}
+.top{display:grid;grid-template-columns:minmax(0,380px) minmax(0,1fr);gap:0;max-width:1240px;margin:0 auto}
+@media(max-width:860px){.top{grid-template-columns:minmax(0,1fr)}}
+form{padding:24px;background:var(--card);display:grid;gap:16px;align-content:start}
+label{display:grid;gap:6px;font-weight:500;font-size:15px}
+.hint{font-weight:400;color:var(--mute);font-size:13px}
+input,select,button{font:inherit;font-size:16px}
+input,select{height:44px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--clay);outline-offset:2px}
+.row2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg input{position:absolute;opacity:0;width:1px;height:1px}
+.seg label{display:flex;align-items:center;justify-content:center;min-height:44px;cursor:pointer;font-size:15px;border-right:1px solid var(--line)}
+.seg label:last-child{border-right:0}
+.seg input:checked+span{color:#fff}
+.seg label:has(input:checked){background:var(--grass);color:#fff}
+.seg label:has(input:focus-visible){outline:3px solid var(--clay);outline-offset:-3px}
+button{min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;cursor:pointer;font-weight:600}
+button.go{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.btns{display:flex;flex-wrap:wrap;gap:8px}
+.board{background:var(--grass);color:var(--chalk);padding:clamp(20px,3vw,36px);display:grid;gap:28px;align-content:start}
+.board h2{color:var(--chalk);font-size:28px;margin:0}
+.who{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:baseline}
+.who span{opacity:.8;font-size:14px}
+.metric{display:grid;gap:10px}
+.mhead{display:flex;gap:18px;flex-wrap:wrap;align-items:flex-end}
+.big{font-size:clamp(56px,9vw,92px)}
+.big small{font-size:.32em;margin-left:4px;opacity:.85}
+.facts{display:grid;gap:2px;font-size:15px;padding-bottom:10px}
+.facts b{font-weight:600}
+.strip{position:relative;height:64px;margin-top:4px}
+.bar{position:absolute;left:0;right:0;top:24px;height:16px;border-radius:3px;background:linear-gradient(90deg,rgba(255,255,255,.12),rgba(255,255,255,.32))}
+.rng{position:absolute;top:24px;height:16px;background:rgba(255,255,255,.45);border-radius:3px}
+.elite{position:absolute;top:24px;bottom:24px;right:0;border-left:2px dashed var(--clay);background:rgba(226,112,58,.22)}
+.mk{position:absolute;top:0;transform:translateX(-50%);display:grid;justify-items:center;font-size:13px;white-space:nowrap}
+.mk i{display:block;width:3px;height:44px;margin-top:2px;background:var(--chalk);border-radius:2px}
+.mk.act i{background:var(--clay)}
+.mk.lo{top:auto;bottom:-6px}.mk.lo i{order:-1;height:30px;margin:0 0 2px}
+.ticks{display:flex;justify-content:space-between;font-size:13px;opacity:.75;margin-top:6px}
+.tag{display:inline-block;padding:4px 10px;border-radius:999px;background:var(--chalk);color:var(--grass);font-weight:600;font-size:14px}
+.tag.hot{background:var(--clay);color:#fff}
+.warn{background:rgba(0,0,0,.22);padding:8px 12px;border-radius:8px;font-size:14px}
+.lever{font-size:15px;opacity:.95}
+section h2+p{color:var(--mute);margin-top:-4px;max-width:70ch}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{font-weight:600;font-size:14px;color:var(--mute);cursor:pointer;user-select:none}
+th[aria-sort]::after{content:" ↓"}
+tr.sel td{background:var(--card)}
+td.n{font-variant-numeric:tabular-nums}
+td .tag{font-size:13px;padding:2px 8px;background:var(--grass);color:#fff}
+td .tag.hot{background:var(--clay)}
+.rowbtn{min-height:36px;padding:0 10px;font-weight:500}
+textarea{width:100%;min-height:110px;font:14px/1.4 ui-monospace,monospace;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:28px}
+.how h3{font-size:24px;margin-bottom:6px}
+.how p{margin:0 0 8px;max-width:70ch}
+.k{font-size:44px;color:var(--grass2)}
+:root[data-theme=dark] .k{color:#6fcf97}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .k{color:#6fcf97}}
+.note{font-size:13px;color:var(--mute)}
+details summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start;white-space:normal}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.mk,.rng{transition:left .25s ease,width .25s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="band"><div class="wrap">
+<h1>Athlete speed scout</h1>
+<p>Scout from the weight room alone. Three measurements, taken with a scale and a jump mat or phone app, predict throwing velocity and bat speed almost as well as a full force-plate lab. Enter an athlete to see the speed their body should produce. A radar reading is optional and only adds the upside gap.</p>
+</div></header>
+
+<div class="top">
+<form id="f" autocomplete="off">
+  <label>Athlete name<input id="nm" placeholder="e.g. J. Ramirez"></label>
+  <div><div style="font-weight:500;font-size:15px;margin-bottom:6px">Playing level</div>
+  <div class="seg" role="radiogroup" aria-label="Playing level">
+    <label><input type="radio" name="lvl" id="l0" value="High School" checked><span>High school</span></label>
+    <label><input type="radio" name="lvl" id="l1" value="College"><span>College</span></label>
+    <label><input type="radio" name="lvl" id="l2" value="Pro"><span>Pro</span></label>
+  </div></div>
+  <label>Body weight (lb)<input id="bw" type="number" inputmode="decimal" min="60" max="320" step="1" required></label>
+  <div class="row2">
+    <label>Jump height<input id="jh" type="number" inputmode="decimal" min="1" max="80" step="0.1" required></label>
+    <label>Unit<select id="ju"><option value="cm">cm</option><option value="in">inches</option></select></label>
+  </div>
+  <span class="hint" style="margin-top:-10px">Counter-movement jump, hands on hips, best or average of 3 (jump mat, phone app or force plate).</span>
+  <div class="row2">
+    <label>Radar velo (mph)<input id="pv" type="number" inputmode="decimal" min="30" max="105" step="0.1" placeholder="optional"></label>
+    <label>Bat speed (mph)<input id="sv" type="number" inputmode="decimal" min="20" max="95" step="0.1" placeholder="optional"></label>
+  </div>
+  <div class="btns">
+    <button class="go" id="save" type="submit">Add to roster</button>
+    <button id="new" type="button">Clear</button>
+  </div>
+  <span class="hint" id="editing"></span>
+</form>
+
+<div class="board" id="board" aria-live="polite"></div>
+</div>
+
+<section class="band"><div class="wrap">
+<h2>Roster</h2>
+<p>Sorted by the measure you click. "Upside gap" is expected minus actual: a positive gap means the body is ahead of the arm or bat, which usually points to a mechanics or skill opportunity.</p>
+<div class="scroll"><table class="stack" id="tbl"><thead><tr>
+<th data-k="name">Athlete</th><th data-k="lvl">Level</th><th data-k="bw">Weight</th><th data-k="jh">Jump cm</th>
+<th data-k="pe">Exp. velo</th><th data-k="pp">Velo pctile</th><th data-k="pg">Velo gap</th>
+<th data-k="be">Exp. bat</th><th data-k="bp">Bat pctile</th><th data-k="bg">Bat gap</th><th data-k="flag">Flag</th><th></th>
+</tr></thead><tbody id="rows"></tbody></table></div>
+<p class="note" id="samplenote">The first four athletes are made-up examples to show how the roster works; remove them when you add your own.</p>
+<div class="btns" style="margin-top:12px">
+  <button id="copy" type="button">Copy roster as CSV</button>
+  <button id="clearall" type="button">Remove all</button>
+  <span class="hint" id="copied" style="align-self:center"></span>
+</div>
+<details style="margin-top:16px"><summary>Paste a roster from a spreadsheet</summary>
+<p class="note">Columns in this order, comma or tab separated, one athlete per line: name, level (HS, College or Pro), weight lb, jump height cm, radar velo, bat speed. Velo and bat speed can be blank.</p>
+<textarea id="paste" placeholder="J. Ramirez, HS, 172, 39.5, 77.4, 62.1"></textarea>
+<div class="btns" style="margin-top:8px"><button id="imp" type="button">Add these athletes</button><span class="hint" id="impmsg" style="align-self:center"></span></div>
+</details>
+</div></section>
+
+<section class="band" style="background:var(--card)"><div class="wrap">
+<h2>How far to trust it</h2>
+<div class="how">
+  <div><div class="num k">±5.3 mph</div><h3>Typical velo error</h3><p>Out-of-sample error across 740 Driveline pitchers (R² 0.81). Bat speed: ±4.1 mph across 556 hitters (R² 0.75). The range shown covers 80% of athletes.</p></div>
+  <div><div class="num k">0.79 vs 0.37</div><h3>Best in high school</h3><p>Body size and power explain most of the velo spread among high schoolers, but much less in college (0.37) and pro (0.17), where mechanics and skill separate players. Use it hardest where you scout young athletes.</p></div>
+  <div><div class="num k">Not destiny</div><h3>A screen, not a verdict</h3><p>The data is one snapshot per athlete, so the model says what speed a body usually produces today, not who will be elite later. Use it to decide who gets a closer look, never to rule anyone out.</p></div>
+</div>
+<p class="note" style="margin-top:20px">Model: regression on level, body weight and jump height, fit to the Driveline OpenBiomechanics high-performance dataset (most recent test per athlete). Percentiles and elite lines (top 25% within level) come from the same athletes, who train at an elite facility, so they skew high compared with a typical team. Jump height is impulse-momentum CMJ height from a force plate; a jump mat or phone app can read 1 to 3 cm differently. Shoulder rotation strength (dynamometer) and T-spine mobility were tested, both as recorded and adjusted to an inferred throwing side, and added no accuracy beyond weight and jump height, so the page leaves them out.</p>
+<p class="note">Data: <a href="https://github.com/drivelineresearch/openbiomechanics">Driveline OpenBiomechanics Project</a>, CC BY-NC-SA 4.0. For non-commercial use; the data licence does not allow use by people employed by or contracted to professional sports organisations.</p>
+</div></section>
+
+<script id="model" type="application/json">{"source":"Driveline OpenBiomechanics hp_obp.csv","formula":"y ~ lvl * (bw + jh) + I(bw^2) + I(jh^2) + bw:jh","pitch":{"n":740,"cv_rmse":5.32709858,"cv_r2":0.809391,"coef":{"(Intercept)":-7.21423377,"lvlCollege":-8.38390987,"lvlPro":-15.98499529,"bw":0.48292574,"jh":1.41403307,"I(bw^2)":-0.00119093,"I(jh^2)":-0.01641216,"lvlCollege:bw":0.03658677,"lvlPro:bw":0.0963881,"lvlCollege:jh":0.10212487,"lvlPro:jh":-0.00464462,"bw:jh":0.00120696},"levels":{"High School":{"n":411,"q10":-7.10656944,"q90":6.63026102,"rmse":5.55883176,"elite_cut":79.6,"median":72.9,"pctiles":[35.5,38.72,40.68,42.85,45,46.9,48.46,49.61,50.58,51.99,52.3,53.3,54.62,55.3,55.6,55.95,56.66,57.11,57.7,58.1,58.5,58.91,59.82,60.33,60.9,61.85,62.32,63.41,64,64.59,65,65.71,66.02,66.8,67,67.45,67.66,68.27,68.78,69,69.3,69.4,69.76,70.4,70.54,71,71.32,71.57,72.26,72.49,72.9,73.41,73.6,74.06,74.4,74.6,74.7,75,75.1,75.3,75.5,75.61,76,76.33,76.5,76.85,77,77.2,77.7,77.89,78.2,78.52,79,79.23,79.5,79.6,79.8,79.97,80,80.4,80.4,80.61,80.82,81.03,81.24,81.55,81.86,82.1,82.28,82.6,83.4,83.71,84.1,84.43,84.88,85.3,85.6,86.44,87.04,89.26,92.4],"bw_range":[68.547,250.132],"jh_range":[13.648,48.08],"elite_median_bw":181.13,"elite_median_jh":40.01},"College":{"n":272,"q10":-6.4539133,"q90":5.22332702,"rmse":4.82427033,"elite_cut":88.525,"median":84.8,"pctiles":[60.6,64.67,67.11,69.06,71.11,71.51,72.2,72.8,74.34,75.58,76.04,76.68,77.4,77.87,78.29,79.13,79.54,79.9,80,80.34,80.84,81.29,81.4,81.6,81.9,82.1,82.2,82.32,82.4,82.5,82.6,82.7,82.8,82.9,83,83.08,83.26,83.4,83.4,83.4,83.64,83.7,83.88,83.95,84.02,84.19,84.27,84.44,84.7,84.7,84.8,85,85.1,85.2,85.33,85.61,85.78,85.9,86.02,86.19,86.3,86.7,87,87.07,87.2,87.3,87.56,87.8,87.9,88,88,88.1,88.21,88.47,88.5,88.53,88.6,88.77,88.9,89,89.1,89.3,89.4,89.59,89.7,89.8,89.81,89.98,90.2,90.32,90.5,90.66,90.73,90.9,90.97,91.1,91.3,91.39,91.86,92.46,94.2],"bw_range":[143.4912,261.6174],"jh_range":[28.3036,56.5262],"elite_median_bw":205.24,"elite_median_jh":44.255},"Pro":{"n":57,"q10":-7.32318963,"q90":6.15053913,"rmse":5.87760963,"elite_cut":90.2,"median":87.8,"pctiles":[62.3,65.66,68.55,69.73,70.59,71.04,73.65,77.46,78.67,79.42,79.76,80.22,81.01,81.6,81.99,82.26,82.48,82.86,83.22,83.33,83.54,83.93,84.13,84.19,84.2,84.2,84.76,85.21,85.27,85.37,85.54,85.71,85.88,85.95,86,86.06,86.1,86.1,86.27,86.6,86.82,86.99,87.05,87.11,87.16,87.26,87.43,87.56,87.68,87.74,87.8,87.86,87.9,87.9,87.95,88.06,88.17,88.28,88.3,88.31,88.42,88.52,88.57,88.6,88.6,88.76,88.98,89.05,89.15,89.48,89.74,89.85,89.96,90.08,90.14,90.2,90.26,90.3,90.3,90.32,90.38,90.4,90.4,90.64,90.9,90.96,91.02,91.07,91.16,91.27,91.38,91.49,91.71,91.9,91.9,92.18,92.96,93.56,94,94.36,94.7],"bw_range":[175.8332,256.898],"jh_range":[26.066,58.6748],"elite_median_bw":218.68,"elite_median_jh":44.57}}},"bat":{"n":556,"cv_rmse":4.12747145,"cv_r2":0.75250913,"coef":{"(Intercept)":-6.35382109,"lvlCollege":-5.69580677,"lvlPro":-1.34784407,"bw":0.37584061,"jh":0.82777806,"I(bw^2)":-0.00086519,"I(jh^2)":-0.00901353,"lvlCollege:bw":0.03550345,"lvlPro:bw":0.02243736,"lvlCollege:jh":0.00799113,"lvlPro:jh":-0.03045482,"bw:jh":0.00162438},"levels":{"High School":{"n":225,"q10":-4.42148156,"q90":4.44655398,"rmse":4.27264285,"elite_cut":63.4,"median":59.4,"pctiles":[21.4,30.52,35.82,36.67,40.17,43.04,43.96,44.54,45.28,46.7,48.16,48.73,49.26,50.41,50.8,51,51.17,51.7,51.93,52.39,52.7,53.6,53.73,54.06,54.3,54.6,54.72,54.9,55.14,55.3,55.4,55.7,55.8,55.9,56.1,56.2,56.59,56.7,56.9,57,57.62,57.78,58.01,58.23,58.36,58.48,58.8,58.93,59.15,59.2,59.4,59.6,59.65,59.87,60,60.46,60.7,60.7,60.79,61.02,61.2,61.43,61.7,61.8,62,62,62.08,62.4,62.43,62.56,62.6,62.81,63.03,63.1,63.3,63.4,63.57,64,64.07,64.2,64.5,65,65,65.19,65.3,65.34,65.63,66.09,66.4,66.57,66.7,66.78,67.62,67.96,68.46,68.8,69.3,69.9,70.76,71.2,71.8],"bw_range":[80.5628,246.0756],"jh_range":[17.6472,49.308],"elite_median_bw":186.975,"elite_median_jh":41.1},"College":{"n":266,"q10":-5.10531277,"q90":4.62016084,"rmse":4.11993311,"elite_cut":71.3,"median":68.25,"pctiles":[43.2,49.59,51.51,53.7,55.5,55.87,56.64,57.32,58.4,59.06,59.5,60.03,60.36,60.83,61.11,61.53,61.98,62.21,62.64,62.74,63,63.26,63.53,63.6,63.7,63.82,64,64.1,64.32,64.58,64.7,64.82,64.98,65.1,65.21,65.38,65.58,65.7,65.8,65.87,66.5,66.8,66.96,67.2,67.56,67.7,67.79,67.96,68.1,68.1,68.25,68.42,68.5,68.54,68.7,68.9,69,69.1,69.1,69.13,69.3,69.47,69.63,69.7,69.86,70.1,70.1,70.2,70.42,70.5,70.65,70.82,71,71.1,71.3,71.3,71.4,71.5,71.67,71.9,72.2,72.3,72.3,72.5,72.5,72.7,72.9,73.1,73.2,73.28,73.4,73.52,73.78,73.99,74.21,74.73,75.08,75.4,75.8,77.42,80.2],"bw_range":[137.44,258.8065],"jh_range":[24.6005,60.3245],"elite_median_bw":205.755,"elite_median_jh":46.55},"Pro":{"n":65,"q10":-4.17037027,"q90":4.09304399,"rmse":3.61514193,"elite_cut":72.1,"median":69.7,"pctiles":[55.8,56.82,57.6,58.04,59.33,60.56,61.39,62.37,63.21,63.28,63.5,63.8,63.87,64.06,64.38,64.46,64.57,64.76,65.42,66.02,66.08,66.19,66.33,66.59,66.74,66.8,67.12,67.41,67.67,67.76,67.82,67.88,67.95,68.07,68.46,68.64,68.7,68.7,68.73,68.8,68.86,68.92,68.99,69.05,69.12,69.18,69.2,69.21,69.27,69.44,69.7,69.89,70.06,70.18,70.2,70.2,70.2,70.25,70.31,70.38,70.56,70.8,70.87,71.03,71.28,71.36,71.4,71.4,71.4,71.45,71.64,71.83,72,72,72.04,72.1,72.29,72.48,72.68,72.87,73,73,73.05,73.14,73.33,73.4,73.42,73.67,73.8,73.8,73.98,74.17,74.36,74.61,74.83,74.96,75,75.18,76.58,77.31,77.5],"bw_range":[155.3896,248.884],"jh_range":[29.9452,59.45],"elite_median_bw":216.19,"elite_median_jh":45.11}}}}</script>
+<script>
+{
+const M = JSON.parse(document.getElementById('model').textContent);
+const LV = ['High School','College','Pro'], SH = {'High School':'HS','College':'College','Pro':'Pro'};
+const $ = i => document.getElementById(i);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num = v => { const x = parseFloat(v); return Number.isFinite(x) ? x : null; };
+const f1 = x => x == null ? '' : x.toFixed(1);
+
+function predict(o, lvl, bw, jh) {
+  const c = M[o].coef, col = lvl === 'College' ? 1 : 0, pro = lvl === 'Pro' ? 1 : 0;
+  return c['(Intercept)'] + c.lvlCollege*col + c.lvlPro*pro + c.bw*bw + c.jh*jh
+    + c['I(bw^2)']*bw*bw + c['I(jh^2)']*jh*jh + c['lvlCollege:bw']*col*bw + c['lvlPro:bw']*pro*bw
+    + c['lvlCollege:jh']*col*jh + c['lvlPro:jh']*pro*jh + c['bw:jh']*bw*jh;
+}
+function pctile(arr, v) {
+  if (v <= arr[0]) return 0; if (v >= arr[100]) return 100;
+  let i = 0; while (arr[i+1] < v) i++;
+  return Math.round(i + (v - arr[i]) / ((arr[i+1] - arr[i]) || 1));
+}
+function score(a) {
+  const r = { ...a };
+  for (const [o, act, k] of [['pitch', a.pv, 'p'], ['bat', a.sv, 'b']]) {
+    const L = M[o].levels[a.lvl], e = predict(o, a.lvl, a.bw, a.jh);
+    r[k+'e'] = e; r[k+'lo'] = e + L.q10; r[k+'hi'] = e + L.q90;
+    r[k+'p'] = pctile(L.pctiles, e); r[k+'cut'] = L.elite_cut;
+    r[k+'g'] = act == null ? null : e - act;
+    r[k+'ap'] = act == null ? null : pctile(L.pctiles, act);
+  }
+  const L = M.pitch.levels[a.lvl];
+  r.out = a.bw < L.bw_range[0] || a.bw > L.bw_range[1] || a.jh < L.jh_range[0] || a.jh > L.jh_range[1];
+  const elite = r.pe >= r.pcut || r.be >= r.bcut, gap = (r.pg ?? -99) >= 3 || (r.bg ?? -99) >= 3;
+  r.flag = elite && gap ? 'Projectable, untapped' : elite ? 'Elite body for level' : gap ? 'Body ahead of skill' : '';
+  r.hot = elite && gap;
+  return r;
+}
+
+const SAMPLE = [
+  {name:'A. Torres', lvl:'High School', bw:182, jh:41.5, pv:76.2, sv:61.0},
+  {name:'B. Lee', lvl:'High School', bw:148, jh:30.0, pv:73.5, sv:null},
+  {name:'C. Okafor', lvl:'High School', bw:201, jh:38.0, pv:null, sv:66.4},
+  {name:'D. Walsh', lvl:'College', bw:196, jh:47.0, pv:84.1, sv:69.0}
+];
+let S = { roster: SAMPLE.map(x => ({...x, sample:true})), sel: 0, sort: 'pe', form: null };
+try { const s = JSON.parse(localStorage.getItem('speedscout.v1')); if (s && Array.isArray(s.roster)) S = { ...S, ...s }; } catch (e) {}
+const persist = () => { try { localStorage.setItem('speedscout.v1', JSON.stringify(S)); } catch (e) {} };
+
+function readForm() {
+  const u = $('ju').value, jraw = num($('jh').value);
+  return { name: $('nm').value.trim(), lvl: document.querySelector('input[name=lvl]:checked').value,
+    bw: num($('bw').value), jh: jraw == null ? null : (u === 'in' ? jraw * 2.54 : jraw), ju: u,
+    pv: num($('pv').value), sv: num($('sv').value) };
+}
+function fillForm(a) {
+  $('nm').value = a.name || ''; $('l' + LV.indexOf(a.lvl)).checked = true;
+  $('bw').value = a.bw ?? ''; const u = a.ju || 'cm'; $('ju').value = u;
+  $('jh').value = a.jh == null ? '' : (u === 'in' ? +(a.jh / 2.54).toFixed(1) : a.jh);
+  $('pv').value = a.pv ?? ''; $('sv').value = a.sv ?? '';
+}
+
+function strip(lo, hi, e, act, cut, L, unit) {
+  const a = L.pctiles[2], b = L.pctiles[98], pad = (b - a) * .08, mn = Math.min(a, lo) - pad, mx = Math.max(b, hi) + pad;
+  const x = v => Math.max(0, Math.min(100, (v - mn) / (mx - mn) * 100));
+  const ticks = [mn, (mn+mx)/2, mx].map(v => `<span>${v.toFixed(0)}</span>`).join('');
+  return `<div class="strip"><div class="bar"></div>
+    <div class="elite" style="left:${x(cut)}%"></div>
+    <div class="rng" style="left:${x(lo)}%;width:${x(hi)-x(lo)}%"></div>
+    <div class="mk" style="left:${x(e)}%">Expected<i></i></div>
+    ${act == null ? '' : `<div class="mk act lo" style="left:${x(act)}%"><i></i>Actual ${act.toFixed(1)}</div>`}
+  </div><div class="ticks">${ticks}</div>`;
+}
+function metric(r, k, o, title, act, unit) {
+  const L = M[o].levels[r.lvl], e = r[k+'e'], g = r[k+'g'];
+  const d10 = predict(o, r.lvl, r.bw + 10, r.jh) - e, d3 = predict(o, r.lvl, r.bw, r.jh + 3) - e;
+  let tag = e >= L.elite_cut ? '<span class="tag">Elite body for level</span>' : '';
+  let gapTxt = '';
+  if (g != null) {
+    gapTxt = `<div>Actual <b>${act.toFixed(1)}</b> (${r[k+'ap']}th pctile), gap <b>${g >= 0 ? '+' : ''}${g.toFixed(1)} mph</b>: ${
+      g >= 3 ? 'body is ahead of the ' + (o === 'pitch' ? 'arm' : 'bat') + ', a skill or mechanics opportunity'
+      : g <= -3 ? 'already getting more out of their body than most' : 'about what their body predicts'}</div>`;
+    if (g >= 3) tag += ' <span class="tag hot">Upside</span>';
+  }
+  return `<div class="metric"><h3 style="font-size:22px">${title}</h3>
+    <div class="mhead"><div class="num big">${e.toFixed(1)}<small>mph</small></div>
+    <div class="facts"><div>Likely range <b>${r[k+'lo'].toFixed(0)} to ${r[k+'hi'].toFixed(0)} mph</b></div>
+    <div><b>${r[k+'p']}th</b> percentile of ${SH[r.lvl] === 'HS' ? 'high school' : r.lvl.toLowerCase()} athletes · elite line ${L.elite_cut.toFixed(1)}</div>
+    ${gapTxt}<div>${tag}</div></div></div>
+    ${strip(r[k+'lo'], r[k+'hi'], e, act, L.elite_cut, L, unit)}
+    <div class="lever">+10 lb: ${d10 >= 0 ? '+' : ''}${d10.toFixed(1)} mph · +3 cm jump: ${d3 >= 0 ? '+' : ''}${d3.toFixed(1)} mph</div></div>`;
+}
+function drawBoard() {
+  const a = readForm(), B = $('board');
+  if (a.bw == null || a.jh == null) { B.innerHTML = `<h2>Enter weight and jump height</h2><p>The expected velo and bat speed appear here as you type.</p>`; return; }
+  const r = score(a), L = M.pitch.levels[a.lvl];
+  B.innerHTML = `<div class="who"><h2>${esc(a.name || 'This athlete')}</h2><span>${esc(SH[a.lvl] === 'HS' ? 'High school' : a.lvl)} · ${a.bw.toFixed(0)} lb · ${a.jh.toFixed(1)} cm jump</span></div>
+    ${r.out ? `<div class="warn">These numbers are outside what most ${esc(a.lvl.toLowerCase())} athletes in the data look like, so treat the estimate loosely.</div>` : ''}
+    ${metric(r, 'p', 'pitch', 'Throwing velocity', a.pv, 'mph')}
+    ${metric(r, 'b', 'bat', 'Bat speed', a.sv, 'mph')}
+    <div class="lever" style="opacity:.8">Elite ${esc(a.lvl === 'High School' ? 'high school' : a.lvl.toLowerCase())} throwers in the data have a median of ${L.elite_median_bw.toFixed(0)} lb and a ${L.elite_median_jh.toFixed(1)} cm jump.</div>`;
+}
+
+const COLS = ['name','lvl','bw','jh','pe','pp','pg','be','bp','bg','flag'];
+function drawRows() {
+  const rs = S.roster.map((a, i) => ({ ...score(a), i }));
+  const k = S.sort;
+  rs.sort((x, y) => typeof x[k] === 'string' ? String(x[k]).localeCompare(String(y[k])) : (y[k] ?? -1e9) - (x[k] ?? -1e9));
+  $('rows').innerHTML = rs.map(r => `<tr class="${r.i === S.sel ? 'sel' : ''}">
+    <td>${esc(r.name || 'Unnamed')}</td><td>${SH[r.lvl]}</td><td class="n">${r.bw.toFixed(0)}</td><td class="n">${f1(r.jh)}</td>
+    <td class="n">${f1(r.pe)}</td><td class="n">${r.pp}</td><td class="n">${r.pg == null ? '' : (r.pg >= 0 ? '+' : '') + f1(r.pg)}</td>
+    <td class="n">${f1(r.be)}</td><td class="n">${r.bp}</td><td class="n">${r.bg == null ? '' : (r.bg >= 0 ? '+' : '') + f1(r.bg)}</td>
+    <td>${r.flag ? `<span class="tag ${r.hot ? 'hot' : ''}">${r.flag}</span>` : ''}</td>
+    <td><button class="rowbtn" type="button" data-e="${r.i}">Edit</button> <button class="rowbtn" type="button" data-d="${r.i}">Remove</button></td></tr>`).join('')
+    || `<tr><td colspan="12">No athletes yet. Fill in the form and press Add to roster.</td></tr>`;
+  document.querySelectorAll('th[data-k]').forEach(th => th.toggleAttribute('aria-sort', th.dataset.k === k) || th.removeAttribute('aria-sort'));
+  document.querySelectorAll('th[data-k]').forEach(th => { if (th.dataset.k === k) th.setAttribute('aria-sort', 'descending'); else th.removeAttribute('aria-sort'); });
+  $('samplenote').hidden = !S.roster.some(a => a.sample);
+  $('save').textContent = S.sel == null ? 'Add to roster' : 'Save changes';
+  $('editing').textContent = S.sel == null ? '' : 'Editing ' + (S.roster[S.sel]?.name || 'athlete') + '. Press Clear to start a new one.';
+}
+function render() { S.form = readForm(); drawBoard(); drawRows(); persist(); }
+
+$('f').addEventListener('input', render);
+$('f').addEventListener('change', e => {
+  if (e.target.id === 'ju') { const v = num($('jh').value); if (v != null) $('jh').value = e.target.value === 'in' ? (v / 2.54).toFixed(1) : (v * 2.54).toFixed(1); }
+  render();
+});
+$('f').addEventListener('submit', e => {
+  e.preventDefault(); const a = readForm();
+  if (a.bw == null || a.jh == null) return;
+  if (S.sel == null) { S.roster.push(a); S.sel = S.roster.length - 1; } else S.roster[S.sel] = a;
+  render();
+});
+$('new').addEventListener('click', () => { S.sel = null; fillForm({ lvl: document.querySelector('input[name=lvl]:checked').value, ju: $('ju').value }); render(); $('nm').focus(); });
+$('rows').addEventListener('click', e => {
+  const ed = e.target.dataset.e, del = e.target.dataset.d;
+  if (ed != null) { S.sel = +ed; fillForm(S.roster[S.sel]); render(); $('f').scrollIntoView({ block: 'start' }); }
+  if (del != null) { const i = +del; S.roster.splice(i, 1); if (S.sel === i) S.sel = null; else if (S.sel > i) S.sel--; render(); }
+});
+document.querySelector('thead').addEventListener('click', e => { const k = e.target.dataset?.k; if (k) { S.sort = k; render(); } });
+$('clearall').addEventListener('click', () => { S.roster = []; S.sel = null; render(); });
+$('copy').addEventListener('click', async () => {
+  const h = 'athlete,level,weight_lb,jump_cm,radar_velo,bat_speed,exp_velo,velo_low,velo_high,velo_pctile,velo_gap,exp_bat,bat_pctile,bat_gap,flag';
+  const q = s => /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+  const lines = S.roster.map(a => { const r = score(a); return [q(a.name || ''), a.lvl, a.bw, f1(a.jh), a.pv ?? '', a.sv ?? '', f1(r.pe), f1(r.plo), f1(r.phi), r.pp, f1(r.pg), f1(r.be), r.bp, f1(r.bg), r.flag].join(','); });
+  try { await navigator.clipboard.writeText([h, ...lines].join('\n')); $('copied').textContent = 'Copied ' + lines.length + ' athletes.'; }
+  catch (err) { $('copied').textContent = 'Copy was blocked by the browser.'; }
+});
+$('imp').addEventListener('click', () => {
+  const lv = s => { s = (s || '').trim().toLowerCase(); return s.startsWith('h') ? 'High School' : s.startsWith('c') ? 'College' : s.startsWith('p') ? 'Pro' : null; };
+  let n = 0, bad = 0;
+  for (const line of $('paste').value.split(/\r?\n/)) {
+    if (!line.trim()) continue;
+    const c = line.split(/\t|,/).map(s => s.trim());
+    const a = { name: c[0], lvl: lv(c[1]), bw: num(c[2]), jh: num(c[3]), pv: num(c[4]), sv: num(c[5]) };
+    if (!a.lvl || a.bw == null || a.jh == null) { bad++; continue; }
+    S.roster.push(a); n++;
+  }
+  $('impmsg').textContent = `Added ${n}` + (bad ? `, skipped ${bad} line${bad > 1 ? 's' : ''} missing level, weight or jump` : '') + '.';
+  if (n) $('paste').value = '';
+  render();
+});
+addEventListener('claude:export', e => e.detail.setRows('#tbl', S.roster.map(a => { const r = score(a); return {
+  Athlete: a.name || '', Level: a.lvl, 'Weight lb': String(a.bw), 'Jump cm': f1(a.jh), 'Exp. velo': f1(r.pe), 'Velo pctile': String(r.pp), 'Velo gap': f1(r.pg),
+  'Exp. bat': f1(r.be), 'Bat pctile': String(r.bp), 'Bat gap': f1(r.bg), Flag: r.flag }; })));
+
+function start(d) {
+  if (d && Array.isArray(d.roster)) S = { ...S, ...d };
+  fillForm(S.form || (S.sel != null && S.roster[S.sel]) || SAMPLE[0]);
+  render();
+}
+window.claude?.hot?.snapshot?.(() => S);
+window.claude?.hot?.ready ? window.claude.hot.ready(start) : start(window.claude?.hot?.data ?? null);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+"check","variable","estimate","p_value"
+"partial correlation with lead-leg peak GRF (size-controlled)","Peak torso rotation velocity",0.151109842207987,0.133424873684948
+"partial correlation with lead-leg peak GRF (size-controlled)","Energy transfer trunk to arm",0.0781659718092083,0.439512857531294
+"partial correlation with lead-leg peak GRF (size-controlled)","Energy transfer into elbow",0.180545398797426,0.0722471340377408
+"partial correlation with lead-leg peak GRF (size-controlled)","Energy transfer pelvis to trunk",-0.017407518849774,0.863516428870512
+"partial correlation with lead-leg peak GRF (size-controlled)","Energy transfer across lead hip",0.105393116561227,0.296674942409797
+"partial correlation with lead-leg peak GRF (size-controlled)","Peak layback",0.0694918519636364,0.492074620324205
+"partial correlation with lead-leg peak GRF (size-controlled)","Peak shoulder IR velocity",0.192809693805982,0.0546144452215771
+"partial correlation with lead-leg peak GRF (size-controlled)","Hip-shoulder separation at foot plant",0.0671056895911395,0.507094647586226
+"lead-leg GRF effect on velocity (SD per SD)","controlling size",0.383767771818467,4.14520902282716e-05
+"lead-leg GRF effect on velocity (SD per SD)","controlling size + trunk rotation velocity",0.328984291439798,0.000139208197674005
+"lead-leg GRF effect on velocity (SD per SD)","controlling size + trunk-to-arm energy",0.336858580591309,1.55129628065566e-06
+"lead-leg GRF effect on velocity (SD per SD)","controlling size + both",0.321368689114491,3.87869687382651e-06

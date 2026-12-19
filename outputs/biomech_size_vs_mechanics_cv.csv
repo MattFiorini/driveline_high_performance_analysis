@@ -1,0 +1,7 @@
+"sport","model","cv_RMSE","cv_Rsq"
+"hitting","Body mass + height",4.81184193389444,0.169122407619693
+"hitting","Body mass + height + mechanics (elastic net)",4.2993699559437,0.336678649649853
+"hitting","Body mass + height + mechanics without near-output measures",4.68904481093104,0.210988909422951
+"pitching","Body mass + height",4.6644385738533,0.0381504625687538
+"pitching","Body mass + height + mechanics (elastic net)",2.74665156857834,0.666484883150016
+"pitching","Body mass + height + mechanics without near-output measures",3.38551830039931,0.493290886455182
