@@ -1,21 +1,26 @@
 # =============================================================================
-# Does side-normalised shoulder / T-spine mobility add anything to
-# playing level + body weight + CMJ jump height?
+# Does side-normalised shoulder rotation strength (and T-spine mobility) add
+# anything to playing level + body weight + CMJ jump height?
 #
-# The dataset has no throwing-hand or batting-side column, so the dominant side
-# is inferred as the shoulder with more external rotation (the usual thrower
-# pattern). We then compare, by repeated 5-fold CV:
+# IMPORTANT CONTEXT (Driveline high_performance/README.md): ShoulderER*/IR* are
+# supine shoulder internal / external rotation STRENGTH measured with a
+# dynamometer, not range of motion. TSpineRom* is thoracic mobility (hands and
+# knees). Units for the strength columns are not documented.
+#
+# The dataset has no throwing-hand or batting-side column. As a proxy, the
+# "dominant" side is the shoulder with the higher ER reading. We then compare,
+# by repeated 5-fold CV:
 #   base      : level + body weight + jump height
-#   raw_LR    : base + ER/IR/T-spine left and right as recorded
-#   side_norm : base + dominant / non-dominant ER, IR, total arc, ER gain,
-#               IR deficit, T-spine average and asymmetry
-#   mob_only  : level + side-normalised mobility (no weight / jump)
+#   raw_LR    : base + ER/IR strength and T-spine left and right as recorded
+#   side_norm : base + dominant / non-dominant ER and IR strength, summed
+#               strength and side differences, T-spine average and asymmetry
+#   mob_only  : level + side-normalised shoulder strength + T-spine (no weight / jump)
 #   lvl_only  : level alone
-# Mobility comes from the athlete's closest test with full mobility data
-# (within 365 days of the velo / bat-speed test). ROM values > 150 or < 5
-# degrees are treated as entry errors.
+# Shoulder/T-spine values come from the athlete's closest test with all six
+# readings (within 365 days of the velo / bat-speed test). Shoulder readings
+# > 150 or < 5 are treated as entry errors.
 #
-# Run from the repo root:  Rscript R/mobility_side_check.R
+# Run from the repo root:  Rscript R/shoulder_strength_side_check.R
 # =============================================================================
 suppressPackageStartupMessages({ library(dplyr); library(ranger) })
 set.seed(7)
@@ -31,14 +36,14 @@ f = d %>% transmute(
   TL = TSpineRomL, TR = TSpineRomR) %>%
   mutate(across(c(ERL, ERR, IRL, IRR), ~ ifelse(.x > 150 | .x < 5, NA, .x)))
 
-# --- Can throwing side be inferred from ROM? ---------------------------------
+# --- Is there a consistent left/right pattern to infer side from? -----------
 both = f %>% filter(!is.na(ERL), !is.na(ERR), !is.na(IRL), !is.na(IRR))
 side_check = data.frame(
   tests_with_both_sides = nrow(both),
   share_right_ER_higher = mean(both$ERR > both$ERL),
-  share_classic_pattern = mean(sign(both$ERR - both$ERL) == -sign(both$IRR - both$IRL)),  # ER gain + IR loss same side
+  share_ER_IR_opposite  = mean(sign(both$ERR - both$ERL) == -sign(both$IRR - both$IRL)),  # higher ER, lower IR on same side
   cor_ER_diff_IR_diff   = cor(both$ERR - both$ERL, both$IRR - both$IRL),
-  median_ER_deg         = median(c(both$ERL, both$ERR)),
+  median_ER_strength    = median(c(both$ERL, both$ERR)),
   one_side_only_right   = sum(!is.na(f$ERR) & is.na(f$ERL)),
   one_side_only_left    = sum(is.na(f$ERR) & !is.na(f$ERL)))
 print(side_check)
@@ -95,5 +100,5 @@ res = bind_rows(lapply(c("pitch", "bat"), function(o) {
 }))
 print(res, digits = 3)
 dir.create("outputs", showWarnings = FALSE)
-write.csv(res, "outputs/mobility_side_check.csv", row.names = FALSE)
+write.csv(res, "outputs/shoulder_strength_side_check.csv", row.names = FALSE)
 write.csv(side_check, "outputs/throwing_side_inference.csv", row.names = FALSE)

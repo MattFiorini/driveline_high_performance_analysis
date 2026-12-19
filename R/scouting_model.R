@@ -23,10 +23,13 @@
 #     whose noise (+/- 0.1 R^2) was larger than the differences being compared.
 #   * Feature tiers answer the resource question directly:
 #       T0 "free"      : playing level + body weight
-#       T1 "low cost"  : T0 + jump-mat / phone-app jumps + goniometer mobility
+#       T1 "low cost"  : T0 + jump-mat / phone-app jumps + T-spine mobility
 #                        (incl. Sayers estimated peak power, r = 0.97 with the
 #                        force-plate value)
-#       T2 "full lab"  : every force-plate / mobility metric
+#       T2 "full lab"  : T1 + every force-plate metric + shoulder IR/ER strength
+#                        (handheld dynamometer). NOTE: per the Driveline
+#                        README, ShoulderER*/IR* are supine rotation STRENGTH
+#                        from a dynamometer, not range of motion.
 #   * Coach-facing outputs: level-specific benchmark table, a saved model and
 #     score_athletes() that returns expected velo, an 80% range, percentile
 #     vs. level peers, and an "upside gap" for athletes who already have a
@@ -67,7 +70,7 @@ features = raw %>%
     # ---- T0: free -----------------------------------------------------------
     body_weight_lbs = body_weight_.lbs.,
 
-    # ---- T1: low cost (scale, jump mat / phone app, goniometer) -------------
+    # ---- T1: low cost (scale, jump mat / phone app, T-spine ROM) ------------
     cmj_jump_height_cm = jump_height_.imp.mom._.cm._mean_cmj,
     sj_jump_height_cm  = jump_height_.imp.mom._.cm._mean_sj,
     # Sayers et al. (1999) peak power estimate from jump height + body mass
@@ -75,12 +78,14 @@ features = raw %>%
                          45.3 * body_weight_.lbs. * lb_to_kg - 2055,
     hop_jump_height_cm = best_jump_height_.flight_time._.cm._mean_ht,
     hop_rsi            = best_rsi_.flight.contact_time._mean_ht,
-    shoulder_er_max    = pmax(ShoulderERL, ShoulderERR, na.rm = TRUE),
-    shoulder_ir_max    = pmax(ShoulderIRL, ShoulderIRR, na.rm = TRUE),
-    shoulder_total_arc = pmax(ShoulderERL + ShoulderIRL, ShoulderERR + ShoulderIRR, na.rm = TRUE),
     tspine_rom_avg     = rowMeans(cbind(TSpineRomL, TSpineRomR), na.rm = TRUE),
 
-    # ---- T2: full force plate lab --------------------------------------------
+    # ---- T2: full force plate lab + dynamometer --------------------------------
+    # shoulder rotation strength (dynamometer; units undocumented). Side is unknown,
+    # so use the stronger side and the summed IR + ER strength.
+    shoulder_er_strength_max = pmax(ShoulderERL, ShoulderERR, na.rm = TRUE),
+    shoulder_ir_strength_max = pmax(ShoulderIRL, ShoulderIRR, na.rm = TRUE),
+    shoulder_rot_strength_sum = pmax(ShoulderERL + ShoulderIRL, ShoulderERR + ShoulderIRR, na.rm = TRUE),
     cmj_peak_power_w        = peak_power_.w._mean_cmj,
     cmj_peak_power_wkg      = peak_power_._bm_.w.kg._mean_cmj,
     cmj_conc_peak_force_n   = concentric_peak_force_.n._mean_cmj,
@@ -109,14 +114,13 @@ features = raw %>%
     # peak_*_pp (plyo push-up) columns dropped: 77% missing
   ) %>%
   mutate(across(where(is.numeric), ~ ifelse(is.nan(.x) | is.infinite(.x), NA, .x)),
-         # shoulder ROM > 150 deg is an entry error (one ER reading is 342)
-         across(c(shoulder_er_max, shoulder_ir_max), ~ ifelse(.x > 150, NA, .x)),
-         shoulder_total_arc = ifelse(shoulder_total_arc > 300, NA, shoulder_total_arc))
+         # shoulder strength > 150 is an entry error (one ER reading is 342; next highest ~100)
+         across(c(shoulder_er_strength_max, shoulder_ir_strength_max), ~ ifelse(.x > 150, NA, .x)),
+         shoulder_rot_strength_sum = ifelse(shoulder_rot_strength_sum > 300, NA, shoulder_rot_strength_sum))
 
 T0 = c("playing_level", "body_weight_lbs")
 T1 = c(T0, "cmj_jump_height_cm", "sj_jump_height_cm", "est_peak_power_w",
-       "hop_jump_height_cm", "hop_rsi", "shoulder_er_max", "shoulder_ir_max",
-       "shoulder_total_arc", "tspine_rom_avg")
+       "hop_jump_height_cm", "hop_rsi", "tspine_rom_avg")
 T2 = c(T1, setdiff(names(features),
                    c(T1, "athlete_uid", "test_date", "pitch_speed_mph", "bat_speed_mph")))
 TIERS = list(T0_free = T0, T1_low_cost = T1, T2_full_lab = T2)
@@ -319,7 +323,7 @@ cat(sprintf("\nPitching development candidates (projectable, not yet elite): %d\
 template = data.frame(athlete = c("Example A", "Example B"),
                       playing_level = c("High School", "High School"),
                       body_weight_lbs = c(175, 160), cmj_jump_height_cm = c(42, 33),
-                      hop_rsi = c(NA, NA), shoulder_er_max = c(NA, NA),
+                      hop_rsi = c(NA, NA), tspine_rom_avg = c(NA, NA),
                       pitch_speed_mph = c(78, NA))
 write.csv(template, "outputs/athlete_input_template.csv", row.names = FALSE)
 print(score_athletes(template, scouts))

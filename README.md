@@ -18,3 +18,11 @@ A single-file web page a coach can open in any browser. Enter playing level, bod
 (radar velo / bat speed optional) to get expected velo and bat speed, an 80% range, a percentile within level and an
 upside gap, plus a roster that sorts, imports pasted rows and copies out as CSV. It uses `outputs/coach_model.json`,
 built by `Rscript R/export_coach_model.R` (3-input polynomial regression, CV RMSE 5.3 mph pitch / 4.1 mph bat).
+
+## Data licence and attribution
+
+Data: [Driveline OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics), high_performance module,
+licensed [CC BY-NC-SA 4.0](https://creativecommons.org/licenses/by-nc-sa/4.0/). The files in `outputs/` and the model
+embedded in `coach_tool/` are derived from it, so they are shared under the same licence, for non-commercial use only.
+The OpenBiomechanics licence also forbids any use by employees, contractors or significant shareholders of professional
+sports organisations without a commercial licence from Driveline.
