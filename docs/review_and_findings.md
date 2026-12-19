@@ -32,6 +32,74 @@ All numbers below are out-of-fold (repeated 5x5 cross-validation, preprocessing 
 5. **Shoulder rotation strength and T-spine mobility add nothing** once size and power are known (see below). Note the
    shoulder columns are dynamometer strength, not mobility.
 
+## Elite (90+ mph throwers, 70+ mph swingers) vs. the rest (`R/elite_group_comparison.R`)
+
+Fixed thresholds: pitch velo ≥ 90 mph, bat speed ≥ 70 mph. One test per athlete. Each metric is compared three ways,
+in standard-deviation units (no percent differences, which break on asymmetry columns centred near 0), with
+false-discovery-rate correction across the 31 metrics:
+
+1. **Raw** difference (Hedges' g)
+2. **Adjusted for playing level + body weight**: do elite athletes differ *for their size and level*?
+3. **Adjusted for level + weight + CMJ jump height**: does anything matter beyond the cheap tests?
+
+![Elite vs rest effect sizes](../outputs/elite_vs_rest_effects.png)
+
+**Who is "elite" here.** 56 of 740 throwers (4 high school, 36 college, 16 pro) and 133 of 556 hitters
+(6 high school, 94 college, 33 pro). A fixed threshold is mostly a college/pro group, which is why level is adjusted for.
+
+### What separates them
+
+- **Size and raw power, by a lot.** Elite throwers weigh a median 209 lb vs. 178 lb (+1.05 SD) and produce 5,741 W vs.
+  4,367 W of CMJ peak power (+1.34 SD). Hitters look the same (206 vs. 178 lb; +1.48 SD power).
+- **Per pound, they still produce more.** After level and weight, elite athletes jump higher and make more power per kg:
+  squat-jump height +0.50 SD (throwers) / +0.58 SD (hitters), SJ W/kg +0.53 / +0.55, CMJ height +0.31 / +0.53.
+- **The edge is concentric force, not elasticity.** The squat jump (no countermovement) separates the groups more than the
+  CMJ, and eccentric utilisation (CMJ ÷ SJ height) shows no difference (−0.24 / +0.01, not significant). Elite athletes
+  push harder, not bouncier.
+- **Throwers: maximal strength per pound.** IMTP net peak force +0.46 SD and relative strength +0.48 SD after weight.
+  For hitters these are small and not significant (+0.21 to +0.23). Raw CMJ peak forces vanish once weight is controlled
+  (+0.07 / +0.04): they were just body mass.
+- **Hitters: size first, then reactivity.** Body weight still differs by +0.65 SD within level (the largest adjusted
+  effect anywhere), plus hop-test RSI +0.38, slightly deeper countermovement +0.26 and faster eccentric braking RFD +0.28.
+  None of these separate elite throwers.
+
+### What does not
+
+- **Jump strategy, for throwers.** Countermovement depth, eccentric/concentric duration and braking RFD look faster and
+  "more aggressive" in raw numbers, but all differences disappear once size is accounted for. Elite throwers don't jump
+  differently; they are bigger and stronger.
+- **Asymmetry, any of the six metrics** (all adjusted q > 0.07). If anything, elite hitters are slightly *less*
+  asymmetric in raw terms. This directly reverses the v1 conclusion.
+- **T-spine mobility** (+0.04 / +0.08).
+- **Shoulder rotation strength** is the one upper-body marker: IR strength +0.45 SD (throwers) and +0.39 SD (hitters)
+  after weight, ER strength +0.23 for hitters only. But once CMJ height is also in the model it falls to +0.32 / +0.22 and
+  is no longer significant.
+
+**After level, weight and CMJ jump height, nothing else significantly separates elite athletes** (every q > 0.08, apart
+from peak power, which is itself calculated from weight and jump height). This matches the prediction results: the cheap
+tests carry the signal.
+
+### Floors (`outputs/elite_floors.csv`)
+
+Ninety percent of elite athletes clear these marks, so they work as a necessary-but-not-sufficient screen:
+
+| Metric | 90+ mph throwers | Share of other throwers above it | 70+ mph hitters | Share of other hitters above it |
+|---|---|---|---|---|
+| Body weight | ≥ 188 lb | 38% | ≥ 187 lb | 33% |
+| CMJ jump height | ≥ 38.5 cm | 45% | ≥ 37.5 cm | 56% |
+| CMJ peak power | ≥ 5,244 W | 23% | ≥ 4,992 W | 28% |
+| CMJ power / BM | ≥ 52.6 W/kg | 51% | ≥ 52.3 W/kg | 58% |
+
+Peak power is the sharpest filter: only about a quarter of non-elite athletes reach the elite floor. It can be estimated
+from weight and jump height (Sayers), so it needs no force plate.
+
+### Caveats
+
+- 56 elite throwers is a small group; adjusted effects around ±0.3 SD have wide intervals (see the plot).
+- Only 4 elite throwers are in high school, so this describes what elite college and pro bodies look like, not how to
+  project a 15-year-old.
+- One snapshot per athlete, all Driveline clients. This shows association, not what training would change.
+
 ## Shoulder strength, T-spine and throwing side (`R/shoulder_strength_side_check.R`)
 
 **Correction from the Driveline documentation:** `ShoulderER*` / `ShoulderIR*` are supine shoulder external /

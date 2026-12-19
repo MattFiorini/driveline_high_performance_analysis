@@ -1,0 +1,13 @@
+"outcome","metric","elite_p10_floor","elite_median","share_rest_at_or_above_floor"
+"pitch_speed_mph","body_weight_lbs",188.18,208.7,0.382570162481536
+"pitch_speed_mph","cmj_jump_height_cm",38.465,44.475,0.446085672082718
+"pitch_speed_mph","sj_jump_height_cm",33.795,40.64,0.491830065359477
+"pitch_speed_mph","cmj_peak_power_w",5244.4,5741.085,0.227474150664697
+"pitch_speed_mph","cmj_peak_power_wkg",52.645,60.9,0.5096011816839
+"pitch_speed_mph","hop_rsi",2.27,2.53,0.637561779242175
+"bat_speed_mph","body_weight_lbs",186.923,205.755,0.334123222748815
+"bat_speed_mph","cmj_jump_height_cm",37.485,46.31,0.563981042654028
+"bat_speed_mph","sj_jump_height_cm",32.519,41.045,0.621359223300971
+"bat_speed_mph","cmj_peak_power_w",4991.553,5788.235,0.281990521327014
+"bat_speed_mph","cmj_peak_power_wkg",52.336,61.51,0.578199052132701
+"bat_speed_mph","hop_rsi",2.252,2.7,0.71358024691358

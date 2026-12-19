@@ -19,6 +19,12 @@ A single-file web page a coach can open in any browser. Enter playing level, bod
 upside gap, plus a roster that sorts, imports pasted rows and copies out as CSV. It uses `outputs/coach_model.json`,
 built by `Rscript R/export_coach_model.R` (3-input polynomial regression, CV RMSE 5.3 mph pitch / 4.1 mph bat).
 
+### Elite vs. rest (`R/elite_group_comparison.R`)
+
+Compares 90+ mph throwers and 70+ mph hitters with everyone else on 31 performance metrics: raw, adjusted for level and
+body weight, and adjusted for level, weight and jump height. Outputs: `outputs/elite_vs_rest_comparison.csv`,
+`outputs/elite_vs_rest_effects.png`, `outputs/elite_floors.csv`. Findings in `docs/review_and_findings.md`.
+
 ## Data licence and attribution
 
 Data: [Driveline OpenBiomechanics Project](https://github.com/drivelineresearch/openbiomechanics), high_performance module,
