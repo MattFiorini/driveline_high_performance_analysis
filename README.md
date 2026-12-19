@@ -11,3 +11,10 @@ A rebuilt, leakage-free pipeline aimed at a coach with limited resources. Run `R
 from the repo root; results land in `outputs/`. See `docs/review_and_findings.md` for the code review and findings.
 Short version: body weight + jump height (plus playing level) predict pitch velo with R² 0.81 and bat speed with
 R² 0.75, essentially the same as the full force-plate battery, and the screen works best at the high-school level.
+
+### Coach scoring page (`coach_tool/index.html`)
+
+A single-file web page a coach can open in any browser. Enter playing level, body weight and CMJ jump height
+(radar velo / bat speed optional) to get expected velo and bat speed, an 80% range, a percentile within level and an
+upside gap, plus a roster that sorts, imports pasted rows and copies out as CSV. It uses `outputs/coach_model.json`,
+built by `Rscript R/export_coach_model.R` (3-input polynomial regression, CV RMSE 5.3 mph pitch / 4.1 mph bat).
