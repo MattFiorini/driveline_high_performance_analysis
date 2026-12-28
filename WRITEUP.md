@@ -417,7 +417,7 @@ Each plan runs in the off-season as three 4-week blocks. The main priority gets 
 
 - **Lifts:** the study below used squat and bench press plus assistance lifts, moving from about 65–75% to 75–85% of estimated max. [Baseball] A trap bar deadlift, row and single-leg lift are reasonable additions. [Practice]
 - **Why this structure:** it follows a 12-week study of [49 high school players](https://www.academia.edu/22651397/Effect_of_MB_on_HS_Baseball_Players). Lifting plus 100 swings a day, three days a week, raised bat speed 3.6%. Adding med ball work raised it 6.4% ([summary](https://www.academia.edu/22651357/Resistance_training_to_develop_increased_bat_velocity)). [Baseball]
-- **For throwers:** put lifting first and treat med ball work as an addition. In an older study, only the weight training group gained throwing velocity, not the group doing med ball chest and overhead throws ([summary](https://www.drivelinebaseball.com/pitching-research-weight-room/)). [Baseball]
+- **For throwers:** put lifting first and treat med ball work as an addition. In an older study, only the weight training group gained throwing velocity, not the group doing med ball chest and overhead throws ([Newton and McEvoy, 1994](https://journals.lww.com/nsca-jscr/abstract/1994/08000/baseball_throwing_velocity__a_comparison_of.13.aspx)). [Baseball]
 - **Food:** steady weight gain through regular meals. Don’t set aggressive weight targets for growing athletes. [Practice]
 
 #### Plan B: Movement and intent
