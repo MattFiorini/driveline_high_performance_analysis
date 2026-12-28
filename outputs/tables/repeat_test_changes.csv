@@ -1,0 +1,21 @@
+"outcome","min_days_apart","metric","model","n","mph_per_unit","ci_low","ci_high","mph_per_sd"
+"pitch_speed_mph",60,"body_weight_lbs","body_weight_lbs + cmj_height_cm",154,0.0828,0.0235,0.142,0.8053
+"pitch_speed_mph",60,"cmj_height_cm","body_weight_lbs + cmj_height_cm",154,0.0257,-0.2279,0.2792,0.08
+"pitch_speed_mph",60,"peak_power_w","peak_power_w",154,0.0018,-3e-04,0.0039,0.6858
+"pitch_speed_mph",60,"peak_power_wkg","peak_power_wkg",154,0.0742,-0.1505,0.2988,0.2707
+"pitch_speed_mph",60,"imtp_net_force_n","imtp_net_force_n",123,-4e-04,-0.0022,0.0014,-0.1632
+"pitch_speed_mph",180,"body_weight_lbs","body_weight_lbs + cmj_height_cm",80,0.0803,0.0131,0.1475,0.8651
+"pitch_speed_mph",180,"cmj_height_cm","body_weight_lbs + cmj_height_cm",80,-0.1236,-0.4205,0.1734,-0.4024
+"pitch_speed_mph",180,"peak_power_w","peak_power_w",80,-1e-04,-0.0023,0.0022,-0.0271
+"pitch_speed_mph",180,"peak_power_wkg","peak_power_wkg",80,-0.1376,-0.379,0.1039,-0.5339
+"pitch_speed_mph",180,"imtp_net_force_n","imtp_net_force_n",61,-0.001,-0.0033,0.0014,-0.4726
+"bat_speed_mph",60,"body_weight_lbs","body_weight_lbs + cmj_height_cm",141,0.0506,-0.0188,0.12,0.4632
+"bat_speed_mph",60,"cmj_height_cm","body_weight_lbs + cmj_height_cm",141,0.0851,-0.0737,0.2438,0.2967
+"bat_speed_mph",60,"peak_power_w","peak_power_w",141,0.001,-2e-04,0.0023,0.4491
+"bat_speed_mph",60,"peak_power_wkg","peak_power_wkg",141,0.0683,-0.0608,0.1974,0.264
+"bat_speed_mph",60,"imtp_net_force_n","imtp_net_force_n",118,-1e-04,-0.0036,0.0033,-0.0767
+"bat_speed_mph",180,"body_weight_lbs","body_weight_lbs + cmj_height_cm",83,0.0047,-0.0727,0.0821,0.0493
+"bat_speed_mph",180,"cmj_height_cm","body_weight_lbs + cmj_height_cm",83,0.0636,-0.1593,0.2864,0.2373
+"bat_speed_mph",180,"peak_power_w","peak_power_w",83,1e-04,-0.0015,0.0016,0.0272
+"bat_speed_mph",180,"peak_power_wkg","peak_power_wkg",83,0.0176,-0.1495,0.1848,0.0736
+"bat_speed_mph",180,"imtp_net_force_n","imtp_net_force_n",67,0.0015,-0.0026,0.0057,0.8976

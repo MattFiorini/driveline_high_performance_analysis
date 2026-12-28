@@ -27,6 +27,9 @@ who can throw or swing hard?
    body size explains 4% of fastball velocity, and movement explains roughly half. Beyond size, faster throwers block
    harder with the front leg (more force per body weight), rotate the trunk faster, get more layback and deliver more
    energy to the arm. Faster swingers rotate the trunk and move the arms faster. Pelvis speed and timing matter little in both.
+7. **Getting stronger doesn't guarantee getting faster, so test, sort, train and retest.** Among athletes tested twice, gains
+   in jump height and strength had little or no clear link to speed gains. [Application](#8-application) turns the findings
+   into a 12-week plan a coach can run and check.
 
 ---
 
@@ -334,25 +337,182 @@ shows what turns capacity into velocity once athletes mature: a firm front leg, 
 getting the arm loaded into layback, with that energy delivered to the arm. An athlete with a big positive upside gap
 (strong body, modest velocity) is the one to film first, looking at exactly those checkpoints.
 
-## 8. Using this as a coach
+## 8. Application
 
-1. **Measure three things:** body weight, CMJ height (best of 3, hands on hips; a jump mat or phone app is fine) and
-   playing level. Calculate estimated peak power.
-2. **Compare against level benchmarks and the elite floors.** An athlete under the floors on power is unlikely to throw
-   90 or swing 70 yet, whatever else they show.
-3. **If a radar reading exists, look at the upside gap.** Physically elite but not yet throwing to it is the most
-   coachable profile.
-4. **Lean on it hardest with young athletes.** At college and pro level it explains much less.
-5. **For athletes who test well but don't throw or swing to it, film them.** For throwers, check the front-leg block,
-   trunk rotation speed, layback and hip-shoulder separation at foot plant. For hitters, check trunk rotation and arm speed.
+Test each athlete, give them one main training priority, train it for 12 weeks, and let the retests decide what comes next. The plan is written for a high school coach with a scale, a jump mat or phone app, a radar gun, a phone camera and a basic weight room.
 
-The coach scoring page (`coach_tool/index.html`) does steps 1 to 3 for a roster.
+Three findings from this project shape it:
+
+- **Size and power set the starting point.** Within high school, level, weight and jump height explain 79% of the spread in throwing velocity and 74% in bat speed.
+- **Movement turns that into speed.** In the motion-capture data, body size explained 4% of fastball velocity. Adding mechanics raised that to about half.
+- **Getting stronger does not guarantee getting faster.** Among athletes tested twice, at least 60 days apart (154 throwers, 141 hitters), gains in jump height, power per kg and mid-thigh pull strength had little or no clear link to speed gains.
+
+The one physical change that held up was body weight, and only for throwers: about 0.8 mph per 10 lb gained (95% range 0.2 to 1.4), after accounting for starting speed, time and level. Some of that may be normal growth. We also don’t know how these athletes trained, so this is a reason to measure progress, not a reason to skip strength work.
+
+Every recommendation below carries one of three labels:
+
+- **[Baseball]** tested in baseball or softball players
+- **[Related]** supported by research in other athletes or exercises
+- **[Practice]** coaching practice or our judgment, not directly tested
+
+### Step 1: Test
+
+One session, in this order, after a full warm-up. Repeat it two to four days later in the first week. The difference between those two sessions is the athlete’s normal day-to-day noise, and later changes have to beat it. [Practice]
+
+| Test | How to do it | Record |
+| --- | --- | --- |
+| Body weight | Same scale, same time of day | lb |
+| Jump height | Countermovement jump, hands on hips, best of 3 | cm |
+| Med ball throw | Rotational throw, same ball, distance and stance every time, best of 3 per side | mph |
+| Pitch or bat speed | Radar gun or bat sensor, best of 5 at full effort | mph |
+| Range and control | Hip rotation, trunk rotation and shoulder rotation. Can the athlete reach the position, then hold it without help? | Yes or no, each side |
+| Video | Side and front view, slow motion | Checkpoints in Plan B |
+
+In 35 college players, rotational throw speed was related to bat speed (r = 0.65) and pitch speed (r = 0.62), while broad and lateral jumps were not ([Taniyama et al., 2021](https://www.researchgate.net/publication/354886654_Rotational_Medicine_Ball_Throw_Velocity_Relates_to_NCAA_Division_III_College_Baseball_Player_Bat_Swing_Batted_Baseball_and_Pitching_Velocity)). Only 15 of them were pitchers. We found no reliable norms for med ball speed, so compare each athlete with their own baseline. [Baseball]
+
+Then calculate two numbers:
+
+- **Estimated peak power (W)** = 60.7 × jump height (cm) + 20.55 × body weight (lb) − 2055
+- **Upside gap (mph)** = expected speed − measured speed. The coach scoring page (`coach_tool/index.html`) calculates expected speed from level, weight and jump height.
+
+### Step 2: Sort
+
+Give each athlete **one** main priority, using the first row that fits. The starting line is the median power for all athletes at that level in this dataset. The target is the median for the fastest 25%.
+
+| Group | Starting line | Target |
+| --- | --- | --- |
+| High school throwers | 3,270 W | 4,090 W |
+| College throwers | 4,600 W | 4,840 W |
+| High school hitters | 3,600 W | 4,300 W |
+| College hitters | 4,570 W | 4,960 W |
+
+| Order | What you see | Main priority |
+| --- | --- | --- |
+| 1 | Pain, or an injury not yet cleared | Refer to a medical professional first |
+| 2 | Power below the starting line | Plan A: size and strength |
+| 3 | Power above the line, upside gap of 3 mph or more | Plan B: movement and intent |
+| 4 | Power above the line, gap under 3 mph | Plan C: maintain strength, add speed |
+
+Applied to the high school and college athletes in this dataset, these rules send about 50% to Plan A, 10% to Plan B and 40% to Plan C.
+
+Add the **PAILs/RAILs add-on** to any plan when the athlete can’t reach or can’t hold a position in the range check.
+
+Two cautions. The prediction is typically off by about 5 mph for throwing and 4 mph for bat speed, so a 3 mph gap is a reason to look at video, not a diagnosis. An athlete below the starting line who also has a large gap starts on Plan A, but film them too. [Practice]
+
+**Example.** A high school pitcher weighs 150 lb, jumps 31 cm and throws 70 mph. Estimated power is 60.7 × 31 + 20.55 × 150 − 2055 = 2,909 W. That is below the 3,270 W starting line, so the priority is Plan A.
+
+### Step 3: Train for 12 weeks
+
+Each plan runs in the off-season as three 4-week blocks. The main priority gets the most time, and everything else is kept at a maintenance dose. Regular throwing and hitting practice continues in every plan.
+
+#### Plan A: Size and strength
+
+**Goal:** get estimated power above the starting line, then toward the target.
+
+| Block | Main lifts, 3 days a week | Rotational med ball throws, 3 days a week |
+| --- | --- | --- |
+| Weeks 1–4 | 3 sets of 10 | 2 sets of 6, 5 kg |
+| Weeks 5–8 | 3 sets of 8 | 2 sets of 8, 4 kg |
+| Weeks 9–12 | 3 sets of 6 | 2 sets of 10, 3 kg |
+
+- **Lifts:** the study below used squat and bench press plus assistance lifts, moving from about 65–75% to 75–85% of estimated max. [Baseball] A trap bar deadlift, row and single-leg lift are reasonable additions. [Practice]
+- **Why this structure:** it follows a 12-week study of [49 high school players](https://www.academia.edu/22651397/Effect_of_MB_on_HS_Baseball_Players). Lifting plus 100 swings a day, three days a week, raised bat speed 3.6%. Adding med ball work raised it 6.4% ([summary](https://www.academia.edu/22651357/Resistance_training_to_develop_increased_bat_velocity)). [Baseball]
+- **For throwers:** put lifting first and treat med ball work as an addition. In an older study, only the weight training group gained throwing velocity, not the group doing med ball chest and overhead throws ([summary](https://www.drivelinebaseball.com/pitching-research-weight-room/)). [Baseball]
+- **Food:** steady weight gain through regular meals. Don’t set aggressive weight targets for growing athletes. [Practice]
+
+#### Plan B: Movement and intent
+
+**Goal:** close the upside gap by turning existing power into speed.
+
+|  | Throwers | Hitters |
+| --- | --- | --- |
+| Film for | Firm front leg after landing, hip-shoulder separation at foot plant, layback, fast trunk rotation | Fast trunk rotation, fast arms |
+| Main work | 2–3 sessions a week on one checkpoint, with some full-effort throws on the radar gun | 2–3 sessions a week on one checkpoint, with some full-effort swings measured |
+| Support work | Rotational throws, lateral bounds with a stuck landing | Rotational throws |
+| Strength | 2 short sessions a week | 2 short sessions a week |
+
+- **Checkpoints** come from the motion-capture analysis. They describe faster athletes, and we haven’t shown that changing them adds speed. [Practice]
+- **Work on one checkpoint per block,** and film again at each retest. [Practice]
+- **Change the task before adding cues.** In a 6-week virtual batting study, hitters who had to clear an adjustable barrier gained more exit velocity than hitters given verbal cues ([Arizona State](https://asu.elsevierpure.com/en/publications/comparing-cueing-and-constraints-interventions-for-increasing-lau/)). [Baseball]
+- **Don’t chase extra layback.** It rose with velocity in our data, but so did elbow and shoulder stress. [Practice]
+
+#### Plan C: Maintain strength, add speed
+
+**Goal:** raise top speed in an athlete whose power and speed already match.
+
+- **Hitters: heavy and light bats.** The best-supported version ran 12 weeks at four sessions a week in college and professional players, rotating heavy, light and game bats. Summaries disagree on the swing count, so start low and build. Bats started at 31, 29 and 30 oz and ended at 34, 27 and 30 oz ([summary](https://www.academia.edu/22651357/Resistance_training_to_develop_increased_bat_velocity)). It clearly beat its control group. A 6-week version did not ([review](https://repository.essex.ac.uk/43284/1/brazier-et-al-2025-the-effect-of-physical-training-on-hitting-performance-in-sport-a-systematic-review.pdf)). [Baseball]
+- **Throwers: upper-body plyometrics.** Six exercises, twice a week for 8 weeks, took college players from 83.2 to 85.2 mph, a significantly better result than the control group ([Carter et al., 2007](https://pubmed.ncbi.nlm.nih.gov/17313281/)). [Baseball]
+- **Strength:** two sessions a week of 3 sets of 3–5 reps, moved fast. [Practice]
+
+#### Add-on: PAILs/RAILs and ballistic pairing
+
+**Goal:** make a restricted position reachable and strong, then use it at speed. PAILs and RAILs (progressive and regressive angular isometric loading) are isometric holds at the end of a joint’s range. Choose one or two joints and train them two or three times a week.
+
+1. **Settle in.** Hold the end-range stretch until it feels comfortable.
+2. **PAILs.** Contract the muscles being stretched by pressing the limb into the floor or another fixed surface. Hold 20–30 seconds, building slowly to about 70% effort.
+3. **RAILs.** Contract the opposite muscles to pull yourself deeper into the stretch. Hold 20–30 seconds.
+4. **Repeat** for 2–3 rounds, going slightly deeper each time.
+5. **Pair it.** Push hard against something immovable in a swing or stride position, 3 sets of 5 seconds.
+6. **Go fast.** Rest about 6 minutes, then do the day’s first med ball throws or swings at full effort.
+
+- **Progression:** once the long holds are pain-free, move to 8–10 second harder efforts, then to fast pushes at end range ([Sportsmith](https://www.sportsmith.co/articles/mobility-progressions-for-rehab-what-we-learn-from-functional-range-conditioning/)). Keep shoulder work submaximal. [Practice]
+- **What supports it:** we found no trial of PAILs/RAILs for throwing or bat speed. A [review of 23 studies](https://openrepository.aut.ac.nz/items/1a37e689-0027-4a12-9815-07ff2818b768/full) found isometrics at long muscle lengths transferred better to dynamic performance, and explosive intent improved rapid force more. [Related]
+- **What supports the pairing:** in 28 softball players, three 5-second efforts in the early swing position were followed by bat speeds 2.8 mph higher at 6 minutes ([Gilmore](https://cedar.wwu.edu/wwuet/299)). There was no control group, and it measured a short-term boost, not a training effect. [Baseball]
+- **Who doesn’t need it:** trunk rotation range did not separate elite athletes in this dataset, so athletes who pass the range check can skip it.
+
+#### Using bar speed
+
+Bar speed is optional. It helps athletes push harder and shows when to end a set.
+
+| Goal | Bar speed |
+| --- | --- |
+| Strength | 0.5–0.7 m/s |
+| Power | 0.7–0.9 m/s |
+| Speed | Above 0.9 m/s |
+
+- These ranges come from [professional baseball strength coaching](https://www.nsca.com/contentassets/70b7584dfb404f85ba0ee1f9a2446609/mcmahon-eric--vbt-baseball.pdf) for the squat, deadlift and bench press. Don’t apply them to other lifts. [Practice]
+- Show the athlete the number after every rep. Feedback raised bar speed about 8% within a session ([meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC10432365/)). [Related]
+- End the set when speed drops 10–20%. Smaller drops gave similar strength gains and better jump results ([meta-analysis](https://pmc.ncbi.nlm.nih.gov/articles/PMC9807551)). [Related]
+- **No device?** Stop each set with two or three good reps left. [Practice]
+
+#### In-season and arm care
+
+- **In-season:** cut to one or two short lifts a week, about half the sets, with fast reps. Keep a few med ball throws and drop new mechanical changes. [Practice]
+- **Pitch limits:** follow [MLB Pitch Smart](https://www.mlb.com/pitch-smart/pitching-guidelines/ages-15-18). The daily maximum is 95 pitches at ages 15–16 and 105 at 17–18. Pitchers also need four months a year off from competitive pitching, including two to three straight months without overhead throwing.
+- **Schedule around the time off.** Full-effort throwing in Plans B and C must sit outside those no-throwing months.
+- **Stop and refer** for any elbow or shoulder pain.
+
+### Step 4: Retest and decide
+
+Retest every 4 weeks with the same equipment, after at least one easy day. Count a change as real only if it is larger than the difference between the two week-one sessions. [Practice]
+
+| What the retest shows | What to do |
+| --- | --- |
+| Target quality up, speed up | Continue the plan |
+| Target quality up, speed flat | Continue one more block. If speed is still flat, move to Plan B, or change the checkpoint if already on it |
+| Target quality flat, speed up | Continue. Technique or growth may be driving it |
+| Both flat | Check attendance, effort, food and sleep before changing the plan |
+| Speed down, or any pain | Reduce throwing and training load. Refer if there is pain |
+
+The target quality is estimated power for Plan A, the filmed checkpoint for Plan B, med ball speed for Plan C, and the range check for the add-on. At week 12, repeat all of Step 1 and sort the athlete again.
+
+### What this section can’t promise
+
+- **The full program is untested.** Its parts come from separate studies, and the way they are combined is our judgment.
+- **The project data is observational.** It describes what faster athletes look like, not what training made them faster.
+- **The supporting studies are small and short.** Most lasted 6 to 12 weeks, and several were in college, softball or non-baseball athletes.
+
+**A simple test a coach could run:** give the whole team the same plan, randomly assign half to add PAILs/RAILs, and compare range, med ball speed and pitch or bat speed after 12 weeks. One team would give only an early signal, but we found no published study that has tried it.
+
+**Code for the numbers from this project:** `R/06_application_checks.R`. Full results:
+`outputs/tables/repeat_test_changes.csv` and `outputs/tables/application_sorting_check.csv`.
 
 ## 9. Limitations
 
 - **Cross-sectional.** One snapshot per athlete, with speed measured within two weeks of testing. This shows what speed
   a body typically produces now, not who will become elite or what training would change. 253 pitchers have repeat
-  tests (83 spanning more than six months): enough for a first longitudinal check, not a full model.
+  tests (83 spanning more than six months): enough for the first longitudinal check in section 8, not a full model. That
+  check is observational too, and the athletes' training between tests is unknown.
 - **Selected population.** All athletes are Driveline clients with radar data, mostly college. Benchmarks skew high
   compared with a typical high-school or college roster.
 - **No age, height or handedness.** Within high school, maturation likely does much of the work that body weight is credited with.
@@ -396,6 +556,7 @@ Packages: dplyr, tidyr, ggplot2, caret, glmnet, ranger, jsonlite.
 | `R/03_shoulder_strength_side_check.R` | Throwing-side inference and the shoulder strength / T-spine test |
 | `R/04_biomechanics_elite_movement.R` | Pitching and hitting motion-capture analysis: mechanics vs. speed beyond size, elite comparison, size vs. mechanics CV |
 | `R/05_export_coach_model.R` | Three-input model exported to `outputs/models/coach_model.json` and built into the coach page |
+| `R/06_application_checks.R` | Repeat-test changes and the Plan A / B / C sorting rule used in section 8 |
 | `coach_tool/template.html`, `coach_tool/index.html` | Coach scoring page: the template, and the built page (open in any browser) |
 | `outputs/figures/`, `outputs/tables/` | Every figure and table referenced above |
 | `outputs/models/` | `coach_model.json`; the larger `.rds` model objects are regenerated by `run_all.R` and not committed |

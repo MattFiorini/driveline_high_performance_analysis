@@ -4,7 +4,8 @@ Leveraging Driveline's high performance training data to understand how strength
 throwing velocity and swing speed, and to help a coach with limited resources spot athletes with the physical
 profile to become elite throwers or hitters.
 
-**Read the full analysis: [WRITEUP.md](WRITEUP.md).**
+**Read the full analysis: [WRITEUP.md](WRITEUP.md).** Coaches can go straight to the
+[Application](WRITEUP.md#8-application) section: test, sort, train and retest.
 
 Headlines:
 
@@ -27,6 +28,7 @@ R/
   03_shoulder_strength_side_check.R shoulder strength, T-spine, throwing side
   04_biomechanics_elite_movement.R pitching / hitting motion-capture analysis
   05_export_coach_model.R          portable model + builds coach_tool/index.html
+  06_application_checks.R          repeat-test changes + sorting rule for the Application section
 coach_tool/
   template.html             coach page source
   index.html                built coach page (open in any browser)

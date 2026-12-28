@@ -1,0 +1,5 @@
+"outcome","playing_level","n","starting_line_w","target_w","plan_a_pct","plan_b_pct","plan_c_pct","plan_a_pct_if_cut_at_target"
+"pitch_speed_mph","High School",411,3271,4087,50,11,39,80
+"pitch_speed_mph","College",272,4596,4843,50,10,40,69
+"bat_speed_mph","High School",225,3598,4304,50,9,41,85
+"bat_speed_mph","College",266,4572,4963,50,9,41,76
